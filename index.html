@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G.T.A. — Gaining Traffic Awareness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:wght@400;700&family=Yellowtail&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#12061f; --purple:#2b0d4f; --violet:#5b1d8c; --pink:#ff3d8b; --teal:#2ee6d6;
+  --orange:#ffa53c; --sun:#ffd166; --ink:#fff7ff; --muted:#d6c6ee; --panel:rgba(18,6,34,.86);
+  --good:#4ade80; --bad:#ff5c7a; --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Atkinson Hyperlegible",system-ui,sans-serif; font-size:1.125rem; line-height:1.55;
+  color:var(--ink); background:var(--night); min-height:100vh;
+}
+a{color:var(--teal)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+h1,h2,h3,.display{font-family:Anton,Impact,sans-serif;letter-spacing:.02em;font-weight:400;margin:0}
+
+/* ---------- Sky / hero ---------- */
+.sky{
+  position:relative; overflow:hidden; padding:28px 20px 0;
+  background:linear-gradient(180deg,#1a0833 0%,#4a1470 35%,#c2317a 62%,#ff8a3d 82%,#ffc85c 100%);
+}
+.sky .stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 35% 9%,#fff9,transparent),radial-gradient(1.5px 1.5px at 62% 22%,#fff7,transparent),radial-gradient(1px 1px at 82% 12%,#fffa,transparent),radial-gradient(1px 1px at 92% 30%,#fff6,transparent)}
+.sun{
+  position:absolute; left:50%; bottom:-120px; width:340px; height:340px; transform:translateX(-50%); border-radius:50%;
+  background:linear-gradient(180deg,#ffe27a 0%,#ffb347 45%,#ff5e8a 100%);
+  -webkit-mask:repeating-linear-gradient(180deg,#000 0 22px,transparent 22px 28px);
+          mask:repeating-linear-gradient(180deg,#000 0 22px,transparent 22px 28px);
+  opacity:.95;
+}
+.topbar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:1100px;margin:0 auto;z-index:2}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink)}
+.brand .display{font-size:1.75rem;text-shadow:0 2px 0 #0006}
+.brand .script{font-family:Yellowtail,cursive;color:var(--sun);font-size:1.5rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid #fff6;background:#0005;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:0.9375rem;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--teal);color:#111;border-color:var(--teal)}
+.hero{position:relative;z-index:2;text-align:center;max-width:900px;margin:0 auto;padding:36px 0 150px}
+.hero h1{
+  font-size:clamp(56px,11vw,120px); line-height:.95;
+  background:linear-gradient(180deg,#fff 0%,#ffe9a8 45%,#ff9ac2 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 4px 0 #6a1250) drop-shadow(0 10px 18px #0007);
+}
+.hero .script{font-family:Yellowtail,cursive;font-size:clamp(30px,5vw,46px);color:var(--teal);text-shadow:0 0 14px #2ee6d688,0 2px 0 #0008;margin-top:-6px}
+.hero .tagline{font-family:Anton,Impact,sans-serif;font-size:clamp(18px,2.6vw,26px);letter-spacing:.06em;text-transform:uppercase;color:var(--sun);text-shadow:0 2px 0 #0009;margin-top:8px}
+.hero p{max-width:620px;margin:14px auto 0;font-size:1.1875rem;text-shadow:0 1px 3px #000a}
+.palms{position:absolute;bottom:0;left:0;right:0;height:170px;z-index:1;pointer-events:none}
+.road-strip{height:18px;background:repeating-linear-gradient(90deg,#1b0b2e 0 60px,#ffd166 60px 100px,#1b0b2e 100px 160px);border-top:6px solid #120620;border-bottom:6px solid #120620}
+
+/* ---------- Layout ---------- */
+main{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+.panel{background:var(--panel);border:1px solid #ffffff1f;border-radius:var(--radius);padding:22px;box-shadow:0 10px 30px #0006}
+.panel + .panel{margin-top:18px}
+.kicker{font-size:0.875rem;text-transform:uppercase;letter-spacing:.14em;color:var(--orange);font-weight:700}
+.muted{color:var(--muted)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:12px;padding:12px 20px;font-weight:700;font-size:1.0625rem;background:linear-gradient(90deg,var(--pink),var(--orange));color:#1a0626;box-shadow:0 4px 0 #7a1747}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #7a1747}
+.btn.alt{background:#ffffff14;color:var(--ink);border:2px solid #ffffff40;box-shadow:none}
+.btn.teal{background:var(--teal);box-shadow:0 4px 0 #11827a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.spk{border:2px solid var(--teal);background:transparent;color:var(--teal);border-radius:999px;padding:4px 12px;font-size:0.875rem;font-weight:700;white-space:nowrap}
+
+/* ---------- Status bar ---------- */
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid #ffffff1f;border-radius:var(--radius);padding:14px 18px}
+.stat .num{font-family:Anton,sans-serif;font-size:2.125rem;line-height:1.1}
+.starrow{color:var(--sun);font-size:1.375rem;letter-spacing:2px}
+.starrow .off{color:#ffffff30}
+
+/* ---------- Mission map ---------- */
+.map-title{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.map-title h2{font-size:2.375rem}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.district{
+  position:relative;text-align:left;border-radius:var(--radius);padding:18px 18px 16px;color:var(--ink);
+  background:linear-gradient(160deg,#2a0d4b,#170829);border:2px solid #ffffff22;min-height:190px;
+  display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s,box-shadow .15s;
+}
+.district.open{border-color:var(--teal);box-shadow:0 0 0 1px #2ee6d655,0 0 22px #2ee6d633}
+.district.open:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #2ee6d6,0 0 30px #2ee6d666}
+.district.final{border-color:var(--pink);box-shadow:0 0 22px #ff3d8b44;background:linear-gradient(160deg,#4a0f3d,#1a0829)}
+.district.locked{opacity:.62}
+.district .icon{font-size:2.125rem;line-height:1}
+.district h3{font-size:1.5625rem}
+.district .desc{font-size:0.96875rem;color:var(--muted);flex:1}
+.badge{align-self:flex-start;font-size:0.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:3px 10px}
+.badge.go{background:var(--teal);color:#0d0d0d}
+.badge.soon{background:#ffffff1c;color:var(--muted)}
+.badge.boss{background:var(--pink);color:#140014}
+
+/* ---------- Mission page ---------- */
+.crumbs{margin-bottom:12px}
+.mission-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.mission-head h2{font-size:clamp(38px,6vw,58px);line-height:1}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tab{border:2px solid #ffffff33;background:#ffffff0d;color:var(--ink);border-radius:12px;padding:10px 16px;font-weight:700}
+.tab[aria-selected="true"]{background:var(--pink);border-color:var(--pink);color:#1a0010}
+.tab .n{display:inline-block;background:#0004;border-radius:999px;padding:0 8px;margin-right:6px}
+.intel{border-left:6px solid var(--teal);padding:4px 0 4px 16px;margin:14px 0}
+.intel h3{font-size:1.5rem;margin-bottom:6px}
+.callout{background:#ffd16614;border:2px dashed var(--sun);border-radius:12px;padding:12px 16px;margin:14px 0}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.legend .item{display:flex;gap:12px;align-items:center;background:#ffffff0a;border-radius:12px;padding:10px}
+.legend svg{flex:0 0 64px;width:64px;height:64px}
+.swatch{flex:0 0 46px;height:46px;border-radius:10px;border:2px solid #fff4}
+.vocab{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.vocab span{background:#2ee6d61f;border:1px solid #2ee6d666;border-radius:999px;padding:2px 12px;font-size:0.9375rem}
+.full-only{display:none}
+body.full .full-only{display:block}
+body.full .quick-only{display:none}
+
+/* flashcards */
+.card-stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.flash{width:min(420px,100%);aspect-ratio:4/3;perspective:1000px;border:0;background:none;padding:0}
+.flash-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flipped .flash-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+.face.front{background:linear-gradient(160deg,#ffffff,#e9e2f5);color:#1a0626}
+.face.front svg{width:58%;height:auto;max-height:75%}
+.face.back{background:linear-gradient(160deg,var(--violet),var(--purple));transform:rotateY(180deg);border:2px solid var(--teal)}
+.face.back .big{font-family:Anton,sans-serif;font-size:1.875rem;color:var(--sun)}
+.face small{font-size:0.875rem;opacity:.75}
+
+/* sorting game */
+.tray{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:96px;padding:12px;border-radius:14px;background:#ffffff0a;margin:12px 0}
+.tile{width:86px;height:86px;border-radius:14px;border:3px solid transparent;background:#fff;padding:6px;display:flex;align-items:center;justify-content:center}
+.tile svg{width:100%;height:100%}
+.tile[aria-pressed="true"]{border-color:var(--pink);box-shadow:0 0 0 4px #ff3d8b66;transform:scale(1.06)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.bin{border:3px dashed #ffffff44;background:#ffffff08;border-radius:16px;padding:14px;color:var(--ink);text-align:left;min-height:150px}
+.bin h3{font-size:1.375rem}
+.bin .placed{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bin .placed svg{width:46px;height:46px;background:#fff;border-radius:8px;padding:3px}
+.bin.flash-good{border-color:var(--good);background:#4ade801f}
+.bin.flash-bad{border-color:var(--bad);background:#ff5c7a1f}
+.feedback{min-height:28px;font-weight:700;text-align:center;margin-top:10px}
+
+/* quiz */
+.qwrap{max-width:760px;margin:0 auto}
+.progress{height:12px;background:#ffffff1a;border-radius:999px;overflow:hidden;margin:6px 0 16px}
+.progress > div{height:100%;background:linear-gradient(90deg,var(--teal),var(--pink));transition:width .3s}
+.qtext{font-size:1.375rem;font-weight:700;margin:6px 0 12px}
+.qsign{display:flex;justify-content:center;margin:8px 0 14px}
+.qsign svg{width:150px;height:150px;background:#fff;border-radius:16px;padding:10px}
+.answers{display:grid;gap:10px}
+.ans{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid #ffffff33;background:#ffffff0d;color:var(--ink);border-radius:14px;padding:12px 16px;font-size:1.125rem}
+.ans .L{flex:0 0 34px;height:34px;border-radius:50%;background:#ffffff1f;display:flex;align-items:center;justify-content:center;font-weight:700}
+.ans:hover:not(:disabled){border-color:var(--teal)}
+.ans.chosen{border-color:var(--sun);background:#ffd1661a}
+.ans.right{border-color:var(--good);background:#4ade8022}
+.ans.wrong{border-color:var(--bad);background:#ff5c7a22}
+.why{margin-top:12px;padding:12px 16px;border-radius:12px;background:#2ee6d614;border:1px solid #2ee6d655}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.mode{border:2px solid #ffffff33;border-radius:16px;padding:16px;background:#ffffff08;text-align:left;color:var(--ink)}
+.mode h3{font-size:1.625rem}
+
+/* results */
+.result-banner{text-align:center;padding:26px 10px}
+.result-banner .display{font-size:clamp(46px,9vw,88px);line-height:1}
+.passed{background:linear-gradient(180deg,#fff,#b6ffd4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0b5a33)}
+.failed{background:linear-gradient(180deg,#fff,#ffb0c0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6a1030)}
+.review{display:grid;gap:10px;margin-top:14px}
+.review .r{background:#ffffff0a;border-radius:12px;padding:12px 16px;border-left:5px solid var(--bad)}
+
+/* loading splash */
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;
+  background:linear-gradient(180deg,#12061f,#3b0f5c 60%,#a52a6d);transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .display{font-size:clamp(50px,10vw,96px);color:var(--sun);text-shadow:0 4px 0 #6a1250}
+#splash .tip{max-width:560px;font-size:1.25rem;min-height:64px}
+.loadbar{width:min(420px,80vw);height:10px;border-radius:999px;background:#ffffff22;overflow:hidden}
+.loadbar div{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink));animation:load 2.6s ease-out forwards}
+@keyframes load{to{width:100%}}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--pink);color:#1a0010;font-weight:700;padding:12px 20px;border-radius:12px;z-index:40;transition:transform .3s;max-width:90vw;text-align:center}
+#toast:empty{visibility:hidden}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+footer{max-width:1100px;margin:0 auto;padding:0 18px 40px;font-size:0.875rem;color:var(--muted)}
+footer .panel{padding:14px 18px}
+
+.links{display:grid;gap:10px}
+.linkcard{display:flex;justify-content:space-between;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:#ffffff0a;border:2px solid #ffffff22;border-radius:14px;padding:12px 16px;transition:border-color .15s}
+.linkcard:hover{border-color:var(--teal)}
+.linkcard .badge{vertical-align:2px;margin-left:4px}
+.linkcard .arrow{font-size:1.5rem;color:var(--teal)}
+section.panel{scroll-margin-top:16px}
+/* ---------- Reading tools (matches 8/9 Collab Basecamp: Ff · AA · 🔊, bottom right) ---------- */
+@font-face{font-family:"OpenDyslexic";src:url("fonts/opendyslexic-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"OpenDyslexic";src:url("fonts/opendyslexic-latin-700-normal.woff2") format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Merriweather";src:url("fonts/merriweather-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Merriweather";src:url("fonts/merriweather-latin-700-normal.woff2") format("woff2");font-weight:600 900;font-display:swap}
+html[data-size="2"]{font-size:115%} html[data-size="3"]{font-size:130%} html[data-size="4"]{font-size:150%} html[data-size="5"]{font-size:175%}
+html[data-size] main{overflow-wrap:anywhere}
+html[data-font="serif"] body :not(h1):not(h2):not(h3):not(.display):not(.script):not(.num):not(svg):not(svg *):not(.a11y span){font-family:Merriweather,Georgia,serif!important}
+html[data-font="serif"] body{line-height:1.65}
+html[data-font="dys"] body *:not(svg):not(svg *):not(.a11y span):not(.hero h1):not(.script):not(#splash .display){font-family:OpenDyslexic,"Comic Sans MS",sans-serif!important}
+html[data-font="dys"] body{line-height:1.7}
+html[data-font="dys"] body *:not(svg):not(svg *):not(.a11y span):not(h1):not(h2):not(h3):not(.script){letter-spacing:-.06em!important;word-spacing:-.12em}
+html[data-font="dys"] h1,html[data-font="dys"] h2,html[data-font="dys"] h3,html[data-font="dys"] .display{line-height:1.3}
+html:not(.speak) .spk{display:none!important}
+.a11y{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:45;font-size:16px}
+.a11y button{width:48px;height:48px;border-radius:50%;border:2px solid var(--teal);background:#160828;color:var(--ink);font-weight:800;cursor:pointer;box-shadow:0 0 14px #2ee6d655,0 3px 10px #0008;font-size:17px;line-height:1;padding:0}
+.a11y button b{font-size:1.35em}
+.a11y button.on,.a11y > button[aria-pressed=true]{background:var(--teal);color:#120620}
+.a11y .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.a11y .pick{position:absolute;right:0;bottom:60px;display:flex;align-items:flex-end;gap:6px;background:#160828;border:2px solid var(--teal);border-radius:14px;padding:8px 10px;box-shadow:0 6px 18px #000a}
+.a11y .pick[hidden]{display:none}
+.a11y .pick .lbl{font-size:12px;font-weight:700;color:var(--muted);align-self:center;margin-right:2px;white-space:nowrap}
+.a11y .pick button{width:44px;height:44px;border-radius:10px;box-shadow:none;border-width:1px;border-color:#ffffff44;display:grid;place-items:center}
+.a11y .pick button[aria-pressed=true]{background:var(--teal);color:#120620;border-color:var(--teal)}
+.a11y .sizes button{place-items:end center;padding-bottom:5px}
+.a11y .s1{font-size:12px} .a11y .s2{font-size:15px} .a11y .s3{font-size:18px} .a11y .s4{font-size:22px} .a11y .s5{font-size:26px}
+.a11y .fonts button{width:52px}
+.a11y .fonts button span[aria-hidden]{font-size:22px}
+.a11y .f-btn,.a11y .f-serif{font-family:Merriweather,Georgia,serif!important}
+.a11y .f-std{font-family:"Atkinson Hyperlegible",system-ui,sans-serif!important}
+.a11y .f-dys{font-family:OpenDyslexic,sans-serif!important}
+footer{padding-bottom:90px}
+@media print{.a11y,.spk{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:560px){.hero{padding-bottom:120px}.sun{width:240px;height:240px;bottom:-90px}}
+/* ---------- Sign-in, banners, licensing extras, progress ---------- */
+.hero.compact{padding:18px 0 70px}.hero.compact p,.hero.compact .tagline{display:none}
+.split{display:grid;grid-template-columns:1fr 240px;gap:16px;align-items:center}
+@media (max-width:700px){.split{grid-template-columns:1fr}}
+.diagram{width:100%;max-width:240px;border-radius:14px;display:block;margin:0 auto}
+.signin{max-width:520px;margin:0 auto;display:grid;gap:12px}
+.signin h2{font-size:2.4rem;line-height:1.05}
+.signin label{display:grid;gap:4px;font-weight:700}
+.signin select,.signin input{font:inherit;font-size:1.15rem;padding:10px 12px;border-radius:12px;border:2px solid #ffffff44;background:#0d0418;color:var(--ink)}
+.signin select:focus,.signin input:focus{border-color:var(--teal);outline:none}
+.simsg{min-height:1.5em;color:var(--sun);font-weight:700;margin:0}
+.banner{background:#2ee6d61a;border:2px solid var(--teal);border-radius:14px;padding:10px 16px;margin-bottom:16px}
+#userBox{display:contents}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.stage{background:#ffffff0d;border:2px solid #ffffff33;border-radius:14px;padding:12px;text-align:center;position:relative}
+.stage .snum{font-family:Anton,sans-serif;font-size:1.9rem;color:var(--sun);line-height:1}
+.stage.done{border-color:var(--teal);box-shadow:0 0 16px #2ee6d633}
+.checks{padding-left:1.2em;margin:.3em 0}
+.checks li{margin:.25em 0}
+.meter{display:grid;grid-template-columns:4fr 4fr 3fr;border-radius:12px;overflow:hidden;margin:10px 0;text-align:center;font-weight:700}
+.meter .seg{padding:8px 4px;line-height:1.2}
+.meter .ok{background:#1f7a4d}.meter .warn{background:#b7791f}.meter .stop{background:#b0213f}
+.fq{font-family:Anton,sans-serif;font-size:1.9rem;line-height:1.15;color:#1a0626}
+.tray.text{justify-content:flex-start}
+.ttile{width:auto;height:auto;min-height:56px;max-width:300px;padding:10px 14px;color:#1a0626;font-weight:700;text-align:left;font-size:1rem;line-height:1.3}
+.placed.text{display:flex;flex-direction:column;gap:6px}
+.pchip{background:#ffffff14;border-radius:8px;padding:4px 8px;font-size:.9rem}
+.tfq{font-size:1.6rem;text-align:center;margin:18px 0}
+.tfbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tfb{border:3px solid #ffffff44;border-radius:16px;padding:18px 10px;font-family:Anton,sans-serif;font-size:1.8rem;color:var(--ink);background:#ffffff0d;line-height:1.1}
+.tfb small{font-family:"Atkinson Hyperlegible",sans-serif;font-size:.95rem;opacity:.8}
+.tfb.rule:hover:not(:disabled){border-color:var(--good)} .tfb.myth:hover:not(:disabled){border-color:var(--bad)}
+.tfb.right{border-color:var(--good);background:#4ade8026} .tfb.wrong{border-color:var(--bad);background:#ff5c7a26}
+.confidence{margin:16px auto 0;max-width:640px;background:#ffffff0a;border-radius:14px;padding:12px}
+.confidence .btn{padding:8px 14px;font-size:1rem}
+.ptable{width:100%;border-collapse:collapse;margin-top:8px}
+.ptable th,.ptable td{text-align:left;padding:8px 10px;border-bottom:1px solid #ffffff1f}
+.ptable th{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--orange)}
+.ptable tr.todo td{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="splash" role="dialog" aria-label="Loading">
+  <div class="display">G.T.A.</div>
+  <div class="tip" id="splashTip"></div>
+  <div class="loadbar"><div></div></div>
+  <button class="btn alt" id="skipSplash">Skip ▸</button>
+</div>
+
+<header class="sky">
+  <div class="stars"></div>
+  <div class="sun" aria-hidden="true"></div>
+  <div class="topbar">
+    <a class="brand" href="#home"><span class="display">G.T.A.</span><span class="script">Permit City</span></a>
+    <div class="tools">
+      <span id="userBox"></span>
+      <a class="chip" href="#materials" style="text-decoration:none">📚 Course Materials</a>
+      <button class="chip" id="levelBtn" aria-pressed="false" title="Switch between short and full reading">📖 Reading: Quick</button>
+    </div>
+  </div>
+  <div class="hero" id="hero">
+    <h1>G.T.A.</h1>
+    <div class="script">Gaining Traffic Awareness</div>
+    <div class="tagline">Get Through Alberta's learner's test, one mission at a time</div>
+    <p>The real Alberta learner's test has 30 questions. You need <b>25</b> right to pass. Clear the missions, earn Safe Driver Stars, then take on the final mission.</p>
+  </div>
+  <svg class="palms" viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="#160a26">
+      <path d="M0 170V120h40v-20h30v30h40V90h25v40h50v-25h35v65z"/>
+      <path d="M860 170v-60h30V80h40v50h35v-30h45v20h40V95h30v75z"/>
+      <path d="M1100 170v-45h40v-20h60v65z"/>
+    </g>
+    <g fill="#12061f">
+      <path d="M150 170 C160 120 168 80 172 40 L178 40 C176 82 170 122 162 170Z"/>
+      <path d="M175 42c-30-8-58 2-78 22 26-10 50-12 78-10z M175 42c26-14 56-12 80 6-28-6-52-4-80 4z M175 42c-14-20-38-30-62-28 22 6 42 16 58 34z M175 42c10-22 32-34 58-34-20 8-38 20-52 38z M175 42c-2 26-14 46-34 60 14-18 22-38 26-62z"/>
+      <path d="M1010 170 C1020 115 1026 75 1028 30 L1034 30 C1034 76 1028 118 1020 170Z"/>
+      <path d="M1031 32c-30-8-58 2-78 22 26-10 50-12 78-10z M1031 32c26-14 56-12 80 6-28-6-52-4-80 4z M1031 32c-14-20-38-30-62-28 22 6 42 16 58 34z M1031 32c10-22 32-34 58-34-20 8-38 20-52 38z M1031 32c4 26 18 46 38 58-16-18-26-36-32-60z"/>
+    </g>
+  </svg>
+</header>
+<div class="road-strip" aria-hidden="true"></div>
+
+<main id="app" tabindex="-1"></main>
+
+<footer>
+  <div class="panel">
+    Content is written for students from Alberta's <a href="https://open.alberta.ca/publications/drivers-guide" target="_blank" rel="noopener">Driver's Guide: Cars and Light Trucks</a> (Government of Alberta), used under the <a href="https://open.alberta.ca/licence" target="_blank" rel="noopener">Open Government Licence – Alberta</a>. This is a study tool, not the official test. Always check the current guide and alberta.ca for the latest rules. Local speed limits and zone times can be different — always obey posted signs.
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   G.T.A. — Gaining Traffic Awareness
+   ---------------------------------------------------------
+   TEACHER SETUP
+   1. API_URL: paste your Apps Script web app URL between the quotes
+      (see README.md). Leave it blank to run in preview mode:
+      no sign-in, nothing is saved to the sheet.
+   2. Opening districts: tick them on the "Settings" tab of the
+      G.T.A. Tracker sheet. DEFAULT_OPEN is only used if the
+      sheet can't be reached.
+   ========================================================= */
+const API_URL = "";
+const DEFAULT_OPEN = ["licensing"];
+
+const VIDEOS = {
+  "licensing": [],
+  "sign-street": []
+};
+
+/* Course Materials page. Add or edit links here.
+   Each link: {title, url, note, tag}  — tag is optional (e.g. "PDF", "Archived"). */
+const MATERIALS = [
+  {id:"guide", icon:"📘", title:"The Driver's Guide", blurb:"The official Alberta handbook. Everything on the learner's test comes from here.", links:[
+    {title:"Driver's Guide: Cars and Light Trucks", url:"https://open.alberta.ca/publications/drivers-guide", note:"Official digital version (Government of Alberta). Open the PDF from this page.", tag:"Official"},
+    {title:"All Alberta driver guides", url:"https://www.alberta.ca/driver-guides-overview-and-pdf-versions", note:"Alberta's page listing every driver's guide and its PDF.", tag:"Official"}
+  ]},
+  {id:"official", icon:"🏛️", title:"Official Alberta Info", blurb:"Straight from the Government of Alberta. Rules can change, so check here.", links:[
+    {title:"Get a Class 7 learner's licence", url:"https://www.alberta.ca/class-7-learners-licence", note:"Who can apply, what to bring, and the learner rules."},
+    {title:"Driver's knowledge test", url:"https://www.alberta.ca/drivers-knowledge-test", note:"How the test works, languages, and read-aloud (oral) options."},
+    {title:"School and playground zones", url:"https://www.alberta.ca/school-and-playground-zones", note:"Speeds and times for school and playground zones."},
+    {title:"Roadside worker safety (slow down, move over)", url:"https://www.alberta.ca/roadside-worker-safety", note:"What to do when you pass vehicles with flashing lights."}
+  ]},
+  {id:"practice", icon:"🎯", title:"More Practice (outside sites)", blurb:"Extra practice tests on other websites. They're not run by our class, and some show ads.", links:[
+    {title:"Tests.ca — Alberta learner's practice test", url:"https://library.tests.ca/alberta/learners-test", note:"30-question practice tests with explanations."},
+    {title:"Practice Test Geeks — Alberta Class 7", url:"https://practicetestgeeks.com/alberta-motor-association/exam", note:"Practice questions on signs, rules and safe driving."},
+    {title:"Open Exam Prep — AB Class 7", url:"https://open-exam-prep.com/practice/ab-class-7-test", note:"Free practice questions, no sign-up."}
+  ]},
+  {id:"teaching", icon:"🧰", title:"Teaching Materials", blurb:"Handouts, activities and resources for our class.", links:[
+    /* Add your own here, one per line, e.g.
+       {title:"Sign Street worksheet", url:"https://…", note:"Print or fill in online", tag:"Handout"}, */
+  ]}
+];
+
+const TIPS = [
+  "Tip: An octagon (8 sides) always means STOP. No other sign uses that shape.",
+  "Tip: Yellow means warning. Something is coming up ahead.",
+  "Tip: Learners can't drive between midnight and 5 a.m.",
+  "Tip: You can ask for the test questions to be read aloud at the registry.",
+  "Tip: Orange signs mean construction. Slow down and watch for workers.",
+  "Tip: Need 25 out of 30 to pass. That's only 5 mistakes!"
+];
+
+/* ---------- Sign artwork (simple SVG) ---------- */
+const S = (inner, vb="0 0 120 120") => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img">${inner}</svg>`;
+const SIGNS = {
+  stop: {name:"Stop", group:"rules", meaning:"Come to a full stop. Go only when it is safe.",
+    svg:S(`<polygon points="35,4 85,4 116,35 116,85 85,116 35,116 4,85 4,35" fill="#c8102e" stroke="#fff" stroke-width="5"/><text x="60" y="73" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="32" fill="#fff">STOP</text>`)},
+  yield: {name:"Yield", group:"rules", meaning:"Slow down or stop. Let other traffic and pedestrians go first.",
+    svg:S(`<polygon points="6,12 114,12 60,108" fill="#c8102e"/><polygon points="24,22 96,22 60,86" fill="#fff"/>`)},
+  noleft: {name:"No left turn", group:"rules", meaning:"You are not allowed to turn left here.",
+    svg:S(`<rect x="6" y="6" width="108" height="108" rx="8" fill="#fff" stroke="#111" stroke-width="4"/><path d="M78 92V58H48" fill="none" stroke="#111" stroke-width="11"/><polygon points="30,58 52,42 52,74" fill="#111"/><circle cx="60" cy="60" r="44" fill="none" stroke="#c8102e" stroke-width="9"/><line x1="29" y1="29" x2="91" y2="91" stroke="#c8102e" stroke-width="9"/>`)},
+  speed: {name:"Maximum speed 50", group:"rules", meaning:"The fastest you may legally drive here is 50 km/h.",
+    svg:S(`<rect x="18" y="4" width="84" height="112" rx="8" fill="#fff" stroke="#111" stroke-width="4"/><text x="60" y="36" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#111">MAXIMUM</text><text x="60" y="96" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="50" fill="#111">50</text>`)},
+  oneway: {name:"One way", group:"rules", meaning:"Traffic may only travel in the direction of the arrow.",
+    svg:S(`<rect x="4" y="34" width="112" height="52" rx="6" fill="#111" stroke="#fff" stroke-width="3"/><path d="M18 60H84" stroke="#fff" stroke-width="12"/><polygon points="104,60 80,42 80,78" fill="#fff"/>`)},
+  noentry: {name:"Do not enter", group:"rules", meaning:"Do not drive into this road. You would be going the wrong way.",
+    svg:S(`<circle cx="60" cy="60" r="54" fill="#c8102e" stroke="#fff" stroke-width="4"/><rect x="22" y="50" width="76" height="20" fill="#fff"/>`)},
+  crossbuck: {name:"Railway crossing", group:"rules", meaning:"Train tracks cross the road here. Yield to trains.",
+    svg:S(`<g transform="rotate(35 60 60)"><rect x="4" y="50" width="112" height="20" fill="#fff" stroke="#c8102e" stroke-width="4"/></g><g transform="rotate(-35 60 60)"><rect x="4" y="50" width="112" height="20" fill="#fff" stroke="#c8102e" stroke-width="4"/></g>`)},
+  curve: {name:"Curve ahead", group:"warning", meaning:"The road bends ahead. Slow down before the curve.",
+    svg:S(`<polygon points="60,4 116,60 60,116 4,60" fill="#ffcc00" stroke="#111" stroke-width="4"/><path d="M50 92V66c0-14 22-14 22-28V34" fill="none" stroke="#111" stroke-width="9"/><polygon points="72,22 60,38 84,38" fill="#111"/>`)},
+  signal: {name:"Traffic lights ahead", group:"warning", meaning:"There are traffic lights coming up. Be ready to stop.",
+    svg:S(`<polygon points="60,4 116,60 60,116 4,60" fill="#ffcc00" stroke="#111" stroke-width="4"/><rect x="47" y="30" width="26" height="60" rx="6" fill="#111"/><circle cx="60" cy="42" r="7" fill="#e11"/><circle cx="60" cy="60" r="7" fill="#fc0"/><circle cx="60" cy="78" r="7" fill="#1b1"/>`)},
+  construction: {name:"Construction zone", group:"warning", meaning:"Road work ahead. Slow down, follow flag people, watch for workers.",
+    svg:S(`<polygon points="60,4 116,60 60,116 4,60" fill="#ff7a00" stroke="#111" stroke-width="4"/><text x="60" y="56" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="17" fill="#111">ROAD</text><text x="60" y="76" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="17" fill="#111">WORK</text>`)},
+  school: {name:"School zone", group:"warning", meaning:"A school is nearby. Watch for children and follow the school zone speed.",
+    svg:S(`<polygon points="60,6 112,46 112,114 8,114 8,46" fill="#c6ff00" stroke="#111" stroke-width="4"/><g fill="#111"><circle cx="44" cy="54" r="7"/><path d="M38 64h12l4 22-6 2-3-12-3 22h-6l2-20-6 10-5-3z"/><circle cx="76" cy="58" r="6"/><path d="M71 67h10l3 18-5 2-3-10-2 18h-5l1-18-5 8-4-3z"/></g>`)},
+  pennant: {name:"No passing zone", group:"warning", meaning:"Do not pass other vehicles here. Placed on the left side of the road.",
+    svg:S(`<polygon points="8,22 114,60 8,98" fill="#ffcc00" stroke="#111" stroke-width="5"/>`)},
+  guide: {name:"Directions (green)", group:"info", meaning:"Green signs give directions and distances to places.",
+    svg:S(`<rect x="4" y="24" width="112" height="72" rx="8" fill="#0b7a3b" stroke="#fff" stroke-width="3"/><text x="50" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="#fff">City</text><text x="50" y="78" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="#fff">Centre</text><path d="M84 60h16" stroke="#fff" stroke-width="7"/><polygon points="108,60 96,50 96,70" fill="#fff"/>`)},
+  hospital: {name:"Hospital (blue)", group:"info", meaning:"Blue signs show services like hospitals, gas and food.",
+    svg:S(`<rect x="8" y="8" width="104" height="104" rx="10" fill="#1f4ea8" stroke="#fff" stroke-width="3"/><text x="60" y="84" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="66" fill="#fff">H</text>`)},
+  camp: {name:"Campground (brown)", group:"info", meaning:"Brown signs show parks, camping and tourist places.",
+    svg:S(`<rect x="8" y="8" width="104" height="104" rx="10" fill="#6b3d1f" stroke="#fff" stroke-width="3"/><polygon points="60,26 96,92 24,92" fill="#fff"/><polygon points="60,58 72,92 48,92" fill="#6b3d1f"/>`)}
+};
+const GROUPS = {
+  rules:{title:"Rules — must obey", hint:"Stop, yield, limits, not allowed", icon:"🛑"},
+  warning:{title:"Warning — heads up", hint:"Something is coming up ahead", icon:"⚠️"},
+  info:{title:"Info & directions", hint:"Places, services, parks", icon:"🧭"}
+};
+
+/* ---------- Question bank ----------
+   id = a short code that never changes (the tracker sheet uses it to report which questions students miss).
+   d = district. c = index of the correct answer (answers are shuffled on screen).
+   To add a question, copy a line and give it a new id. */
+const BANK = [
+  // Licensing District
+  {id:"lic-01", d:"licensing", q:"What is the youngest age you can get a Class 7 learner's licence in Alberta?", a:["14","15","16","18"], c:0, why:"In Alberta you can get your learner's licence at 14."},
+  {id:"lic-02", d:"licensing", q:"If you are under 18, what do you need to apply for a learner's licence?", a:["Consent from a parent or guardian","A letter from your school","Your own car","A full-time job"], c:0, why:"Applicants under 18 need a parent or guardian's consent."},
+  {id:"lic-03", d:"licensing", q:"A learner must drive with someone who is...", a:["At least 18 with a full (non-GDL) licence, sitting in the front passenger seat","Any friend with a licence","At least 16 with a learner's licence","Anyone sitting in the back seat"], c:0, why:"Your supervisor must be 18 or older, hold a full licence, and sit beside you in the front."},
+  {id:"lic-04", d:"licensing", q:"Learner drivers are NOT allowed to drive between...", a:["Midnight and 5 a.m.","8 p.m. and 6 a.m.","10 p.m. and 7 a.m.","Noon and 1 p.m."], c:0, why:"Class 7 drivers cannot drive from midnight to 5 a.m."},
+  {id:"lic-05", d:"licensing", q:"A learner or probationary (GDL) driver's licence is suspended at how many demerit points?", a:["8","4","12","15"], c:0, why:"GDL drivers are suspended at 8 demerit points. Fully licensed drivers are suspended at 15."},
+  {id:"lic-06", d:"licensing", q:"How much alcohol or drugs can a learner driver have in their body?", a:["Zero","A little is okay","One drink","It depends on their age"], c:0, why:"GDL drivers must have zero alcohol and zero drugs."},
+  {id:"lic-07", d:"licensing", q:"How many passengers can a learner have in the vehicle?", a:["No more than the number of seat belts","As many as fit","Only one","None"], c:0, why:"You can't have more passengers than seat belts."},
+  {id:"lic-08", d:"licensing", q:"How long must you hold a learner's licence before you can take the Class 5 road test?", a:["At least 1 year","1 month","6 months","3 years"], c:0, why:"You must hold your Class 7 for at least one year."},
+  {id:"lic-09", d:"licensing", q:"How many questions must you get right on the 30-question knowledge test?", a:["25","20","15","30"], c:0, why:"You need 25 out of 30 — that's only 5 mistakes."},
+  {id:"lic-10", d:"licensing", q:"What can a Class 7 learner drive by themselves, with no supervisor?", a:["A moped","A car","A pickup truck","Nothing at all"], c:0, why:"A learner's licence lets you drive a moped by yourself. Cars need a supervisor."},
+  {id:"lic-11", d:"licensing", q:"Which two tests must you pass to get a learner's licence?", a:["A vision test and a knowledge test","A road test and a vision test","A hearing test and a road test","Only a road test"], c:0, why:"You need to pass a vision test and the knowledge test. The road test comes later."},
+  {id:"lic-12", d:"licensing", q:"A fully licensed (non-GDL) driver is suspended at how many demerit points within 2 years?", a:["15","8","10","20"], c:0, why:"Full licence holders are suspended at 15 points within 2 years. GDL drivers only get 8."},
+  {id:"lic-13", d:"licensing", q:"A GDL driver gets a warning letter (cautionary notice) at how many demerit points?", a:["4 or more","1 or more","8 or more","12 or more"], c:0, why:"At 4 points you get a warning letter. At 8 your licence is suspended."},
+  {id:"lic-14", d:"licensing", q:"How long does the probationary (Class 5-GDL) stage last?", a:["At least 2 years","At least 6 months","Exactly 1 year","There is no probationary stage"], c:0, why:"The probationary stage is 24 months. Approved driver training can shorten it by up to 6 months."},
+  {id:"lic-15", d:"licensing", q:"Can a probationary (Class 5-GDL) driver be the supervisor for a learner?", a:["No — the supervisor needs a full, non-GDL licence","Yes, always","Yes, if they are over 16","Only on weekends"], c:0, why:"GDL drivers cannot supervise a learner."},
+  {id:"lic-16", d:"licensing", q:"How can a probationary driver shorten their probationary stage?", a:["Complete approved training at a licensed driving school (up to 6 months off)","Drive more at night","Pay an extra fee","Pass the knowledge test again"], c:0, why:"Approved driver training can take up to 6 months off the 24-month probationary stage."},
+  {id:"lic-17", d:"licensing", q:"What is the shortest time it takes to go from a learner to a full Class 5 licence?", a:["About 3 years","6 months","1 year","10 years"], c:0, why:"At least 1 year as a learner plus 2 years probationary = about 3 years."},
+  {id:"lic-18", d:"licensing", q:"Which learner rule no longer applies once you have a probationary (Class 5-GDL) licence?", a:["No driving between midnight and 5 a.m.","Zero alcohol and drugs","No more passengers than seat belts","Suspended at 8 demerit points"], c:0, why:"Probationary drivers can drive from midnight to 5 a.m. The other rules still apply."},
+  {id:"lic-19", d:"licensing", q:"You failed the knowledge test this morning. When can you take it again?", a:["Tomorrow or later — it can be taken once per day","This afternoon","Not for a month","Never"], c:0, why:"The knowledge test can be taken once per day, and you pay each time."},
+  {id:"lic-20", d:"licensing", q:"What happens if your licence is suspended while you are a learner?", a:["It delays when you can move up to the next stage","Nothing at all","You skip to the next stage","You get a full licence sooner"], c:0, why:"Suspensions delay your move to the next stage of the GDL program."},
+  {id:"lic-21", d:"licensing", q:"Since April 2023, how does a probationary driver become fully licensed?", a:["After 24 months with no demerits or suspensions in the last 12 months — no advanced road test needed","They must pass an advanced road test","They pay a fee at 18","They retake the knowledge test"], c:0, why:"The advanced road test was removed in 2023. A clean record in the last year is what counts."},
+  {id:"lic-22", d:"licensing", q:"What does GDL stand for?", a:["Graduated Driver Licensing","General Driving Licence","Government Driver List","Good Driver Level"], c:0, why:"Graduated Driver Licensing: you move up in stages as you gain experience."},
+
+  // Sign Street
+  {id:"sig-01", d:"signs", sign:"stop", q:"What must you do at this sign?", a:["Come to a full stop, then go when it is safe","Slow down and go if no one is coming","Stop only if another car is there","Honk and continue"], c:0, why:"A stop sign always means a full stop, even if the road looks empty."},
+  {id:"sig-02", d:"signs", sign:"yield", q:"What does this sign mean?", a:["Slow down or stop and let others go first","Stop for 3 seconds every time","You have the right-of-way","No entry"], c:0, why:"Yield means other traffic and pedestrians go first. Stop if you need to."},
+  {id:"sig-03", d:"signs", q:"Which shape is used ONLY for stop signs?", a:["Octagon (8 sides)","Diamond","Triangle","Pentagon (5 sides)"], c:0, why:"Only stop signs are octagons, so you can recognize one even from behind or covered in snow."},
+  {id:"sig-04", d:"signs", q:"A yellow diamond-shaped sign is usually a...", a:["Warning sign","Stop sign","Direction sign","Parking sign"], c:0, why:"Yellow diamonds warn you about something ahead, like a curve or traffic lights."},
+  {id:"sig-05", d:"signs", sign:"construction", q:"An orange sign tells you...", a:["There is construction or road work ahead","There is a hospital nearby","You are entering a park","You may speed up"], c:0, why:"Orange means construction. Slow down and watch for workers and flag people."},
+  {id:"sig-06", d:"signs", sign:"school", q:"A five-sided (pentagon) sign means...", a:["A school zone or school crossing","A railway crossing","A campground","A dead end"], c:0, why:"The pentagon shape is used for school zones and school crossings."},
+  {id:"sig-07", d:"signs", sign:"guide", q:"Green signs usually give...", a:["Directions and distances","Warnings","Rules you must obey","Construction information"], c:0, why:"Green signs are guide signs — they help you find your way."},
+  {id:"sig-08", d:"signs", sign:"hospital", q:"Blue signs usually show...", a:["Services like hospitals, gas or food","Construction zones","No passing zones","Speed limits"], c:0, why:"Blue signs point to services."},
+  {id:"sig-09", d:"signs", sign:"camp", q:"Brown signs usually show...", a:["Parks, camping and tourist places","School zones","Hospitals","Speed limits"], c:0, why:"Brown signs point to recreation and tourist areas."},
+  {id:"sig-10", d:"signs", sign:"noleft", q:"A red circle with a line through it means...", a:["That action is not allowed","That action is allowed","Slow down","Watch for animals"], c:0, why:"The red circle and slash means 'no' — here, no left turn."},
+  {id:"sig-11", d:"signs", sign:"crossbuck", q:"What does this X-shaped sign mean?", a:["Railway crossing — yield to trains","Intersection ahead","Do not enter","Hospital"], c:0, why:"This is a crossbuck. Trains always have the right-of-way."},
+  {id:"sig-12", d:"signs", sign:"pennant", q:"This yellow pennant-shaped sign means...", a:["No passing zone","School zone","Yield","One way"], c:0, why:"The pennant marks the start of a no-passing zone. It goes on the left side of the road."},
+  {id:"sig-13", d:"signs", sign:"speed", q:"This sign means...", a:["You must not drive faster than 50 km/h","You must drive exactly 50 km/h","The road is 50 km long","Minimum speed is 50 km/h"], c:0, why:"A maximum speed sign is the fastest you may legally go. Slow down more if conditions are bad."},
+  {id:"sig-14", d:"signs", sign:"noentry", q:"What does this sign mean?", a:["Do not enter","Stop ahead","Hospital","Parking"], c:0, why:"A red circle with a white bar means do not enter this road."},
+  {id:"sig-15", d:"signs", sign:"curve", q:"What should you do when you see this sign?", a:["Slow down before the curve","Speed up through the curve","Change lanes","Stop completely"], c:0, why:"Warning signs give you time to adjust. Slow down before the curve, not in it."},
+  {id:"sig-16", d:"signs", q:"A white rectangular sign with black writing is usually a...", a:["Rule you must obey (regulatory sign)","Warning sign","Tourist sign","Construction sign"], c:0, why:"White signs with black writing tell you the law — like speed limits."},
+  {id:"sig-17", d:"signs", q:"A traffic light is flashing RED. What do you do?", a:["Treat it like a stop sign","Slow down and go","Stop and wait for green","Speed up"], c:0, why:"A flashing red light means stop completely, then go when it is safe — just like a stop sign."},
+  {id:"sig-18", d:"signs", q:"A traffic light is flashing YELLOW. What do you do?", a:["Slow down and go with caution","Stop completely","Speed up","Turn around"], c:0, why:"Flashing yellow means go carefully."},
+  {id:"sig-19", d:"signs", q:"The light turns solid yellow as you get close. What should you do?", a:["Stop if you can do it safely","Speed up to beat the red","Always stop suddenly","Honk"], c:0, why:"Yellow means the light is about to turn red. Stop if you can do it safely."},
+  {id:"sig-20", d:"signs", q:"Where do you stop at a stop sign if there is no stop line or crosswalk?", a:["Before entering the intersection","In the middle of the intersection","After the intersection","Wherever you want"], c:0, why:"Stop at the stop line. No line? Stop before the crosswalk. No crosswalk? Stop before the intersection."},
+
+  // Intersection Plaza
+  {id:"int-01", d:"intersections", q:"Two cars arrive at an uncontrolled intersection (no signs or lights) at the same time. Who goes first?", a:["The car on the right","The car on the left","The bigger vehicle","The faster car"], c:0, why:"Yield to the vehicle on your right."},
+  {id:"int-02", d:"intersections", q:"At a four-way stop, two cars stop at the same time. Who goes first?", a:["The car on the right","The car on the left","The car turning left","Whoever honks"], c:0, why:"If you arrive at the same time, the vehicle on the right goes first."},
+  {id:"int-03", d:"intersections", q:"When entering a roundabout, you must yield to...", a:["Traffic already in the roundabout","Traffic waiting to enter","No one","Only trucks"], c:0, why:"Vehicles already in the roundabout have the right-of-way."},
+  {id:"int-04", d:"intersections", q:"A pedestrian is in the crosswalk in front of you. What do you do?", a:["Stop and let them cross","Honk so they hurry","Drive around them","Keep going slowly"], c:0, why:"Drivers must yield to pedestrians in crosswalks."},
+  {id:"int-05", d:"intersections", q:"Can you turn right on a red light in Alberta?", a:["Yes, after a full stop, if it is safe and no sign says no","Never","Yes, without stopping","Only at night"], c:0, why:"Stop completely, check for pedestrians and traffic, then turn if it's safe and allowed."},
+  {id:"int-06", d:"intersections", q:"Unless a sign says otherwise, what is the school zone speed limit in Alberta?", a:["30 km/h","40 km/h","50 km/h","20 km/h"], c:0, why:"School zones are 30 km/h unless otherwise posted. Always check the sign for times."},
+  {id:"int-07", d:"intersections", q:"Unless posted otherwise, playground zones are in effect...", a:["Every day from 8:30 a.m. to 1 hour after sunset","School days only","Only in summer","Only on weekends"], c:0, why:"Playground zones are in effect every day, 8:30 a.m. to one hour after sunset, unless signs show other times."},
+
+  // Highway Run
+  {id:"hwy-01", d:"highway", q:"In good conditions, what is the minimum following distance behind another vehicle?", a:["2 seconds","Half a second","1 car length","10 seconds"], c:0, why:"Keep at least 2 seconds behind. Add more time in bad weather."},
+  {id:"hwy-02", d:"highway", q:"You must switch to low beams when an oncoming vehicle is within...", a:["300 metres","50 metres","1 kilometre","10 metres"], c:0, why:"Dim your high beams within 300 m of oncoming traffic."},
+  {id:"hwy-03", d:"highway", q:"You must use low beams when following another vehicle within...", a:["150 metres","500 metres","20 metres","1 kilometre"], c:0, why:"Use low beams within 150 m of a vehicle you are following."},
+  {id:"hwy-04", d:"highway", q:"In fog, which headlights should you use?", a:["Low beams","High beams","No lights","Hazard lights only"], c:0, why:"High beams reflect off fog and make it harder to see."},
+
+  // Share the Road
+  {id:"shr-01", d:"share", q:"A school bus ahead has its red lights flashing on an undivided road. What do you do?", a:["Stop, whether you are behind it or coming toward it","Pass slowly","Only stop if you are behind it","Honk and pass"], c:0, why:"Traffic in both directions must stop until the red lights stop flashing (unless you're on the other side of a median)."},
+  {id:"shr-02", d:"share", q:"A school bus has alternating AMBER (yellow) lights flashing. This means...", a:["The bus is slowing down to stop — get ready to stop","You may pass","The bus is broken down","Speed up"], c:0, why:"Amber lights are a warning that red lights are coming."},
+  {id:"shr-03", d:"share", q:"You pass a stopped tow truck with flashing lights and you can't move over. How fast may you go in the lane next to it?", a:["60 km/h or the posted limit, whichever is lower","Any speed","80 km/h","10 km/h under the limit"], c:0, why:"Move over if you can. If not, slow to 60 km/h or the posted speed, whichever is lower."},
+  {id:"shr-04", d:"share", q:"An ambulance with its siren on is coming toward you. What should you do?", a:["Pull to the right and stop","Speed up to get out of the way","Stop in the middle of the road","Keep driving normally"], c:0, why:"Pull over to the right and stop until it passes."}
+];
+
+/* ---------- LICENSING DISTRICT ---------- */
+function licensingIntel(){
+  const q1 = "Getting a licence in Alberta happens in stages. This is called Graduated Driver Licensing, or GDL. First you are a learner. Then you are a probationary driver. Then you get your full licence. It takes at least 3 years.";
+  const q2 = "To get your learner's licence you must be at least 14. If you are under 18, a parent or guardian must give consent. Bring ID and proof that you live in Alberta. You must pass a vision test and the knowledge test. The knowledge test has 30 questions and you need 25 right. You can take it once per day, and you pay each time.";
+  const q3 = "Learner rules. You must drive with someone who is at least 18, has a full licence, and sits in the front passenger seat. No driving between midnight and 5 a.m. No more passengers than seat belts. Zero alcohol and zero drugs. You are suspended at 8 demerit points. You may drive a moped by yourself.";
+  const q4 = "Demerit points are added to your record when you break traffic laws. As a GDL driver you get a warning letter at 4 points and your licence is suspended at 8. Fully licensed drivers are suspended at 15 points in 2 years. A suspension also delays your move to the next stage.";
+  const q5 = "After at least 1 year as a learner, you can take the Class 5 road test to become a probationary driver. You can now drive alone and between midnight and 5 a.m. You still need zero alcohol and drugs, no more passengers than seat belts, and you are still suspended at 8 points. You can't supervise a learner. After 24 months with no demerits or suspensions in the last 12 months, you move to a full licence. Approved driver training can take up to 6 months off.";
+  return `
+  <div class="panel">
+    <div class="vocab" aria-label="Key words"><span>GDL = Graduated Driver Licensing</span><span>Class 7 = learner's licence</span><span>probationary = on trial</span><span>demerit = a penalty point</span><span>supervisor = the adult beside you</span></div>
+
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>The road to a licence: 3 stages</h3>${sayBtn(q1)}</div>
+      <div class="stages">
+        <div class="stage"><div class="snum">1</div><b>Learner</b><div class="muted">Class 7</div><div>At least <b>1 year</b></div></div>
+        <div class="stage"><div class="snum">2</div><b>Probationary</b><div class="muted">Class 5-GDL</div><div>At least <b>2 years</b></div></div>
+        <div class="stage done"><div class="snum">★</div><b>Full licence</b><div class="muted">Class 5</div><div>About <b>3 years</b> total</div></div>
+      </div>
+      <p class="full-only">Alberta's <b>Graduated Driver Licensing (GDL)</b> program lets new drivers build experience in stages, with extra rules that come off as you prove you can drive safely. Everyone who is new to driving goes through it, no matter how old they are.</p>
+    </div>
+
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Getting your learner's licence</h3>${sayBtn(q2)}</div>
+      <ul class="checks">
+        <li>Be at least <b>14</b> years old.</li>
+        <li>Under 18? A <b>parent or guardian</b> must give consent.</li>
+        <li>Bring <b>ID</b> and proof you live in <b>Alberta</b>.</li>
+        <li>Pass a <b>vision test</b>.</li>
+        <li>Pass the <b>knowledge test</b>: 30 questions, need <b>25</b> right.</li>
+      </ul>
+      <p class="full-only">The knowledge test is taken at a registry agent office. You can take it <b>once per day</b>, and you pay the fee each time. You can ask for the questions to be read aloud.</p>
+    </div>
+
+    <div class="callout">
+      <div class="row" style="justify-content:space-between"><b>🪪 Learner rules (Class 7)</b>${sayBtn(q3)}</div>
+      <ul class="checks" style="margin-top:.4em">
+        <li>Drive with a <b>supervisor</b>: 18 or older, full (non-GDL) licence, in the <b>front passenger seat</b>.</li>
+        <li><b>No driving</b> from <b>midnight to 5 a.m.</b></li>
+        <li><b>No more passengers</b> than seat belts.</li>
+        <li><b>Zero</b> alcohol. <b>Zero</b> drugs.</li>
+        <li>Licence suspended at <b>8 demerit points</b>.</li>
+        <li>You may drive a <b>moped</b> by yourself.</li>
+      </ul>
+    </div>
+
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Demerit points</h3>${sayBtn(q4)}</div>
+      <div class="meter" aria-label="Demerit point scale">
+        <div class="seg ok">0–3<br><small>OK</small></div>
+        <div class="seg warn">4–7<br><small>Warning letter</small></div>
+        <div class="seg stop">8+<br><small>GDL suspended</small></div>
+      </div>
+      <p>Break a traffic law and you get <b>demerit points</b> on your record. GDL drivers get a warning letter at <b>4</b> and are suspended at <b>8</b>. Fully licensed drivers are suspended at <b>15</b> points within 2 years.</p>
+      <p class="full-only">A suspension doesn't just stop you driving — it also <b>delays</b> when you can move up to the next stage.</p>
+    </div>
+
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Stage 2: Probationary (Class 5-GDL)</h3>${sayBtn(q5)}</div>
+      <p class="quick-only">After <b>1 year</b> as a learner, pass the <b>road test</b>. Now you can drive alone, even from midnight to 5 a.m. The other GDL rules stay. After <b>2 clean years</b>, you get your full licence.</p>
+      <div class="full-only">
+        <p>After holding your learner's licence for at least <b>1 year</b>, you can take the Class 5 <b>road test</b>. Pass it and you become a <b>probationary</b> driver:</p>
+        <ul class="checks">
+          <li>You can drive <b>alone</b>, and from <b>midnight to 5 a.m.</b></li>
+          <li>Still <b>zero</b> alcohol and drugs, no more passengers than seat belts, suspended at <b>8</b> points.</li>
+          <li>You <b>can't</b> be the supervisor for a learner.</li>
+          <li>After <b>24 months</b> with no demerits or suspensions in the last 12 months, you move to a full licence. (Since April 2023 there's no advanced road test.)</li>
+          <li>Approved training at a licensed driving school can take up to <b>6 months</b> off.</li>
+        </ul>
+      </div>
+    </div>
+  </div>`;
+}
+
+const LIC_FLASH = [
+  {front:"Youngest age for a learner's licence", title:"14", text:"Under 18 also needs a parent or guardian's consent."},
+  {front:"Your supervisor must be…", title:"18+ with a full licence", text:"Non-GDL licence, sitting in the front passenger seat."},
+  {front:"Learners can't drive between…", title:"Midnight and 5 a.m.", text:"This rule ends at the probationary stage."},
+  {front:"How many passengers?", title:"No more than seat belts", text:"Applies to learners and probationary drivers."},
+  {front:"Alcohol and drugs for GDL drivers", title:"Zero", text:"Not even one drink."},
+  {front:"Demerit points before a GDL suspension", title:"8", text:"Warning letter at 4."},
+  {front:"Demerit points before a full-licence suspension", title:"15 in 2 years", text:"GDL drivers get far fewer: 8."},
+  {front:"Time as a learner before the road test", title:"At least 1 year", text:"Suspensions delay this."},
+  {front:"Length of the probationary stage", title:"At least 2 years", text:"Approved driver training can cut up to 6 months."},
+  {front:"The knowledge test", title:"30 questions, 25 to pass", text:"Once per day. You pay each time."},
+  {front:"What can a learner drive alone?", title:"A moped", text:"Cars need a supervisor."},
+  {front:"Two tests for a learner's licence", title:"Vision + knowledge", text:"The road test comes after 1 year."},
+  {front:"GDL stands for…", title:"Graduated Driver Licensing", text:"Learner → probationary → full licence."},
+  {front:"Shortest time to a full licence", title:"About 3 years", text:"1 year learner + 2 years probationary."}
+];
+
+const LIC_SORT = {
+  title:"Which Stage?",
+  how:"Tap a rule, then tap the stage it belongs to.",
+  groups:{
+    learner:{title:"Learner (Class 7)", hint:"Stage 1", icon:"🔰"},
+    prob:{title:"Probationary (Class 5-GDL)", hint:"Stage 2", icon:"🚗"},
+    both:{title:"Both stages", hint:"Learner and probationary", icon:"🔁"}
+  },
+  items:[
+    {label:"Must have a supervisor 18+ beside you", group:"learner", why:"Only learners need a supervisor."},
+    {label:"No driving from midnight to 5 a.m.", group:"learner", why:"This rule comes off at the probationary stage."},
+    {label:"Lasts at least 1 year", group:"learner", why:"You hold your Class 7 for at least a year."},
+    {label:"Get it by passing vision and knowledge tests", group:"learner", why:"That's how you get your learner's licence."},
+    {label:"Can drive a car alone", group:"prob", why:"Probationary drivers don't need a supervisor."},
+    {label:"Can drive from midnight to 5 a.m.", group:"prob", why:"The night rule only applies to learners."},
+    {label:"Lasts at least 2 years", group:"prob", why:"24 months, or up to 6 months less with approved training."},
+    {label:"Get it by passing the road test", group:"prob", why:"The Class 5 road test moves you up from learner."},
+    {label:"Zero alcohol and drugs", group:"both", why:"All GDL drivers must have zero alcohol and drugs."},
+    {label:"Suspended at 8 demerit points", group:"both", why:"All GDL drivers are suspended at 8."},
+    {label:"No more passengers than seat belts", group:"both", why:"Applies to every GDL driver."},
+    {label:"Can't supervise a learner", group:"both", why:"Only full, non-GDL licence holders can supervise."}
+  ]
+};
+
+const LIC_TF = [
+  {s:"You can get your learner's licence at 14.", t:true, why:"14 is the minimum age in Alberta."},
+  {s:"A 16-year-old with a learner's licence can be your supervisor.", t:false, why:"Supervisors must be 18+ with a full, non-GDL licence."},
+  {s:"Your supervisor can sit in the back seat.", t:false, why:"They must sit in the front passenger seat."},
+  {s:"Learners can drive at 1 a.m. if their supervisor is with them.", t:false, why:"Learners can't drive from midnight to 5 a.m. at all."},
+  {s:"A learner can drive a moped alone.", t:true, why:"A Class 7 lets you drive a moped by yourself."},
+  {s:"One drink is okay for a learner if they feel fine.", t:false, why:"GDL drivers must have zero alcohol."},
+  {s:"Learners can have extra passengers without seat belts on short trips.", t:false, why:"Never more passengers than seat belts."},
+  {s:"GDL drivers are suspended at 8 demerit points.", t:true, why:"8 points = suspension for GDL drivers."},
+  {s:"If you fail the knowledge test, you can retake it the same day.", t:false, why:"You can only take it once per day."},
+  {s:"A probationary driver can supervise a learner.", t:false, why:"Only full, non-GDL drivers can supervise."},
+  {s:"The probationary stage lasts at least 2 years (or up to 6 months less with approved training).", t:true, why:"24 months, shortened by up to 6 with approved driver training."},
+  {s:"You need 25 out of 30 to pass the knowledge test.", t:true, why:"That's only 5 mistakes allowed."},
+  {s:"You must pass a vision test to get your learner's licence.", t:true, why:"Vision test + knowledge test."},
+  {s:"Fully licensed drivers are suspended at 8 demerit points.", t:false, why:"Full licence holders get 15 points in 2 years. GDL drivers get 8."},
+  {s:"It takes at least 3 years to get a full Class 5 licence.", t:true, why:"1 year learner + 2 years probationary."},
+  {s:"You still need an advanced road test to finish the GDL program.", t:false, why:"Since April 2023, a clean record replaces the advanced road test."}
+];
+
+/* ---------- MISSIONS (districts with content). Order = map order. ---------- */
+const DISTRICTS = [
+  {id:"licensing", num:1, icon:"🪪", name:"Licensing District", desc:"Class 7 rules, the GDL stages, demerit points.", bank:"licensing"},
+  {id:"sign-street", num:2, icon:"🛑", name:"Sign Street", desc:"Signs by shape and colour, signal lights.", bank:"signs"},
+  {id:"intersections", num:3, icon:"🚦", name:"Intersection Plaza", desc:"Right-of-way, turns, roundabouts, school and playground zones.", bank:"intersections"},
+  {id:"highway", num:4, icon:"🛣️", name:"Highway Run", desc:"Speed, following distance, headlights, passing.", bank:"highway"},
+  {id:"share", num:5, icon:"🚲", name:"Share the Road", desc:"Pedestrians, cyclists, school buses, emergency vehicles.", bank:"share"},
+  {id:"breakdown", num:6, icon:"🌨️", name:"Breakdown Bay", desc:"Emergencies, winter driving, impaired and distracted driving.", bank:"breakdown"},
+  {id:"mock-test", icon:"🏁", name:"Final Mission: Registry Run", desc:"30 questions. Score 25 to pass — just like the real test.", final:true}
+];
+
+const MISSIONS = {
+  "licensing": {
+    intel: licensingIntel,
+    flash: LIC_FLASH,
+    sort: LIC_SORT,
+    tf: LIC_TF
+  },
+  "sign-street": {
+    intel: () => signIntel(),
+    flash: Object.keys(SIGNS).map(k => ({svg:SIGNS[k].svg, title:SIGNS[k].name, text:SIGNS[k].meaning, sub:GROUPS[SIGNS[k].group].title})),
+    sort: {title:"Sign Sort", how:"Tap a sign, then tap the group it belongs to.", groups:GROUPS,
+      items:Object.keys(SIGNS).map(k => ({svg:SIGNS[k].svg, label:SIGNS[k].name, group:SIGNS[k].group, why:SIGNS[k].meaning}))}
+  }
+};
+
+/* =========================================================
+   DISTRICTS 3–6: Intersection Plaza, Highway Run, Share the Road, Breakdown Bay
+   ========================================================= */
+
+/* Extra pictures used in questions (not part of the Sign Street sign set) */
+const EXTRA_SIGNS = {
+  smv: {svg:S(`<polygon points="60,10 112,104 8,104" fill="#c8102e"/><polygon points="60,32 94,94 26,94" fill="#ff7a00"/>`)},
+  bus: {svg:S(`<rect x="8" y="34" width="104" height="52" rx="8" fill="#ffc400" stroke="#111" stroke-width="3"/><rect x="16" y="44" width="16" height="14" fill="#9ad"/><rect x="38" y="44" width="16" height="14" fill="#9ad"/><rect x="60" y="44" width="16" height="14" fill="#9ad"/><rect x="88" y="44" width="16" height="22" fill="#9ad"/><circle cx="32" cy="90" r="9" fill="#111"/><circle cx="90" cy="90" r="9" fill="#111"/><circle cx="20" cy="28" r="6" fill="#e11"/><circle cx="100" cy="28" r="6" fill="#e11"/><text x="60" y="80" text-anchor="middle" font-family="Arial Black,Arial" font-size="11" fill="#111">SCHOOL BUS</text>`)}
+};
+const signSVG = k => (SIGNS[k] || EXTRA_SIGNS[k] || {svg:""}).svg;
+
+/* Small top-down intersection diagram */
+function crossDiagram(){
+  return `<svg viewBox="0 0 240 240" class="diagram" role="img" aria-label="Two cars arrive at an uncontrolled intersection at the same time. The car on the right goes first.">
+    <rect width="240" height="240" fill="#1e5c2e"/><rect x="85" width="70" height="240" fill="#3a3a48"/><rect y="85" width="240" height="70" fill="#3a3a48"/>
+    <line x1="120" y1="0" x2="120" y2="85" stroke="#ffd166" stroke-width="3" stroke-dasharray="10 8"/><line x1="120" y1="155" x2="120" y2="240" stroke="#ffd166" stroke-width="3" stroke-dasharray="10 8"/>
+    <line x1="0" y1="120" x2="85" y2="120" stroke="#ffd166" stroke-width="3" stroke-dasharray="10 8"/><line x1="155" y1="120" x2="240" y2="120" stroke="#ffd166" stroke-width="3" stroke-dasharray="10 8"/>
+    <g><rect x="128" y="168" width="22" height="36" rx="5" fill="#ff3d8b"/><text x="139" y="230" text-anchor="middle" fill="#fff" font-size="13" font-family="Arial" font-weight="700">YOU</text></g>
+    <g><rect x="168" y="90" width="36" height="22" rx="5" fill="#2ee6d6"/><text x="186" y="80" text-anchor="middle" fill="#fff" font-size="13" font-family="Arial" font-weight="700">GOES 1st</text></g>
+    <path d="M139 160 V140" stroke="#fff" stroke-width="4" marker-end="url(#ah)"/><path d="M160 101 H140" stroke="#fff" stroke-width="4" marker-end="url(#ah)"/>
+    <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#fff"/></marker></defs>
+  </svg>`;
+}
+
+/* ---------- More questions ---------- */
+BANK.push(
+  // Intersection Plaza
+  {id:"int-08", d:"intersections", q:"You are turning left on a green light. A car is coming straight toward you. What do you do?", a:["Wait — yield to oncoming traffic, then turn when it's safe","Turn quickly before it arrives","Honk and turn","You always have the right-of-way on green"], c:0, why:"Left turns yield to oncoming traffic and to pedestrians crossing."},
+  {id:"int-09", d:"intersections", q:"At a four-way stop, who goes first?", a:["The vehicle that came to a stop first","The biggest vehicle","The car going straight","The car turning left"], c:0, why:"First to stop is first to go. If two stop at the same time, the one on the right goes first."},
+  {id:"int-10", d:"intersections", q:"When a railway crossing's lights are flashing, where must you stop?", a:["At least 5 m but no more than 15 m from the nearest rail","Right on the tracks","50 m back","Anywhere, as long as you stop"], c:0, why:"Stop 5–15 m from the nearest rail and wait until it's safe."},
+  {id:"int-11", d:"intersections", q:"There are no signals at a railway crossing, but you can see a train coming within 500 m. What do you do?", a:["Stop and wait for the train to pass","Speed up to get across first","Honk to warn the train","Cross slowly"], c:0, why:"You must stop when a train is visible or sounding its horn and within 500 m of the crossing."},
+  {id:"int-12", d:"intersections", q:"A car in the next lane has stopped at a crosswalk. What should you do?", a:["Stop too — someone may be crossing","Pass it carefully","Honk and pass","Change lanes and speed up"], c:0, why:"Never pass a vehicle that is stopped for a crosswalk. A pedestrian could be hidden in front of it."},
+  {id:"int-13", d:"intersections", q:"In a roundabout, which way does traffic travel?", a:["Counter-clockwise (to the right)","Clockwise (to the left)","Either way","Straight across the middle"], c:0, why:"In Canada, traffic in a roundabout goes counter-clockwise. Yield to traffic already inside, then signal to exit."},
+  {id:"int-14", d:"intersections", q:"Can you turn left on a red light in Alberta?", a:["Only from a one-way street onto a one-way street, after a full stop, if no sign says no","Yes, from any street","Never","Only at night"], c:0, why:"Left on red is only allowed one-way to one-way, after stopping and yielding."},
+  {id:"int-15", d:"intersections", q:"Can you pass another vehicle in a school zone while the zone is in effect?", a:["No — passing is not allowed","Yes, if you stay under 30 km/h","Yes, on the left","Only if the other car is slow"], c:0, why:"You may not pass a vehicle travelling the same way in a school zone when it's in effect."},
+  {id:"int-16", d:"intersections", q:"Unless signs say otherwise, what is the playground zone speed limit when it's in effect?", a:["30 km/h","40 km/h","50 km/h","20 km/h"], c:0, why:"Both school and playground zones are 30 km/h unless otherwise posted."},
+  {id:"int-17", d:"intersections", q:"An ambulance with its siren on is coming up behind you while you wait at a red light. What should you do?", a:["Stay put — don't enter the intersection; move over only if you can do it safely","Drive through the red light","Stop in the middle of the intersection","Speed off as soon as you can"], c:0, why:"Don't create a new danger. Pull to the right when it's safe, but don't run a red light."},
+  {id:"int-18", d:"intersections", q:"Your light turns green, but a car is still in the intersection finishing its turn. What do you do?", a:["Wait until the intersection is clear, then go","Go — green means go","Honk until it moves","Drive around it"], c:0, why:"On a green light you still yield to vehicles and pedestrians already in the intersection."},
+
+  // Highway Run
+  {id:"hwy-05", d:"highway", q:"If there's no speed limit sign, what is the speed limit in a city or town?", a:["50 km/h","30 km/h","60 km/h","80 km/h"], c:0, why:"Unposted urban speed is 50 km/h. Some cities set a lower default, like 40 km/h — always check signs."},
+  {id:"hwy-06", d:"highway", q:"If there's no speed limit sign, what is the limit on a provincial highway outside a town?", a:["100 km/h","80 km/h","110 km/h","90 km/h"], c:0, why:"Unposted provincial highways are 100 km/h. Other rural roads are 80 km/h."},
+  {id:"hwy-07", d:"highway", q:"If there's no speed limit sign, what is the limit on a rural road that is not a provincial highway?", a:["80 km/h","50 km/h","100 km/h","60 km/h"], c:0, why:"Unposted rural roads (including gravel) are 80 km/h."},
+  {id:"hwy-08", d:"highway", q:"How many demerit points for driving 16–30 km/h over the speed limit?", a:["3","1","6","8"], c:0, why:"16–30 over = 3 points, 31–50 over = 4, more than 50 over = 6. A GDL driver is suspended at 8."},
+  {id:"hwy-09", d:"highway", q:"When must your headlights be on?", a:["From 1 hour after sunset to 1 hour before sunrise, and whenever you can't see 150 m ahead","Only when it's completely dark","Only on highways","Only when it's raining"], c:0, why:"Use headlights at night and any time you can't clearly see 150 m ahead (snow, fog, smoke)."},
+  {id:"hwy-10", d:"highway", q:"You are in the acceleration lane, about to merge onto a highway. What should you do?", a:["Speed up to match traffic and merge into a safe gap","Stop at the end of the lane and wait","Drive slowly so others can see you","Merge right away no matter what"], c:0, why:"Use the acceleration lane to match highway speed, then yield and merge into a gap."},
+  {id:"hwy-11", d:"highway", q:"You missed your highway exit. What should you do?", a:["Go on to the next exit","Back up on the shoulder","Stop and turn around","Cut across the grass"], c:0, why:"Never reverse or turn around on a highway. Take the next exit."},
+  {id:"hwy-12", d:"highway", q:"On a multi-lane highway, which lane should you normally drive in?", a:["The right lane — keep right except to pass","The left lane","The middle lane always","Any lane at any speed"], c:0, why:"Keep right except when passing. Slower traffic stays right."},
+  {id:"hwy-13", d:"highway", q:"Another car is passing you. What should you do?", a:["Stay in your lane and keep your speed or slow down a little","Speed up","Move toward the centre line","Flash your high beams"], c:0, why:"Help the passing driver get by safely. Never speed up when you're being passed."},
+  {id:"hwy-14", d:"highway", q:"A solid yellow line is on your side of the centre line. Can you pass?", a:["No — passing is not allowed","Yes, if it's clear","Yes, if you're going 100 km/h","Only at night"], c:0, why:"A solid line on your side means no passing. A broken line on your side means you may pass when it's safe."},
+  {id:"hwy-15", d:"highway", q:"The road is icy. What should you do with your following distance?", a:["Make it much longer than 2 seconds","Keep it at 2 seconds","Make it shorter so you can see the car's lights","It doesn't matter"], c:0, why:"It takes much longer to stop on ice and snow. Leave lots more space."},
+
+  // Share the Road
+  {id:"shr-05", d:"share", sign:"bus", q:"A school bus has stopped with its red lights flashing. About how far back should you stop?", a:["About 20 metres (4–5 car lengths)","1 metre","100 metres","Right beside the bus"], c:0, why:"Stop about 20 m away so drivers behind you can see the lights and the children crossing."},
+  {id:"shr-06", d:"share", q:"How many demerit points for passing a school bus with its red lights flashing?", a:["6","2","3","None"], c:0, why:"Passing a school bus with red lights flashing costs 6 demerit points — most of a GDL driver's 8."},
+  {id:"shr-07", d:"share", q:"In some cities, school buses don't use their flashing lights. What should drivers do?", a:["Watch carefully for children getting on and off anyway","Ignore the bus","Speed past","Honk"], c:0, why:"Some municipalities have bylaws that don't require the lights. Stay alert for children."},
+  {id:"shr-08", d:"share", q:"Which roadside vehicles with flashing lights require you to move over or slow to 60 km/h?", a:["Police, ambulance, fire, tow trucks and highway maintenance vehicles like snowplows","Only police cars","Only ambulances","None — it's just a suggestion"], c:0, why:"The slow down, move over rule covers all of these when they're stopped with lights flashing."},
+  {id:"shr-09", d:"share", sign:"smv", q:"A vehicle ahead has this orange and red triangle on the back. What does it mean?", a:["It's a slow-moving vehicle, like farm equipment","It's a school bus","It's a police vehicle","It's about to turn"], c:0, why:"The slow-moving vehicle sign warns you it travels much slower than traffic. Slow down early."},
+  {id:"shr-10", d:"share", q:"Why should you never cut in close in front of a large truck?", a:["Trucks need much more distance to stop","Trucks can stop instantly","Trucks always pull over","It's only rude, not dangerous"], c:0, why:"Heavy trucks take far longer to stop. Leave them lots of room."},
+  {id:"shr-11", d:"share", q:"You're behind a large truck and can't see its side mirrors. What does that mean?", a:["The driver probably can't see you — you're in a blind spot","The driver can see you clearly","The mirrors are broken","You're at a safe distance"], c:0, why:"If you can't see the truck's mirrors, the driver can't see you. Back off or pass safely."},
+  {id:"shr-12", d:"share", q:"How should you pass a cyclist?", a:["Slow down and give plenty of room — change lanes if you can","Pass as close as possible to get by fast","Honk so they move over","Stay right behind them"], c:0, why:"Cyclists can wobble or swerve around hazards. Give them lots of space."},
+  {id:"shr-13", d:"share", q:"A pedestrian with a white cane or guide dog is waiting to cross. What do you do?", a:["Stop and let them cross","Honk to tell them it's safe","Drive around them","Wave them across and go before they step out"], c:0, why:"A white cane or guide dog means the person may be blind or have low vision. Give them the right-of-way."},
+  {id:"shr-14", d:"share", q:"A motorcycle is ahead of you in your lane. Can you share the lane with it?", a:["No — a motorcycle gets the whole lane","Yes, if it's on one side","Yes, on highways","Only when passing"], c:0, why:"Motorcycles are entitled to a full lane. Pass them like any other vehicle."},
+
+  // Breakdown Bay
+  {id:"brk-01", d:"breakdown", q:"What is the penalty for distracted driving in Alberta?", a:["A $390 fine and 3 demerit points","A warning only","$50 and no points","Automatic jail time"], c:0, why:"Distracted driving costs $390 and 3 demerit points."},
+  {id:"brk-02", d:"breakdown", q:"You're stopped at a red light. Can you pick up your phone to text?", a:["No — the law applies even when stopped at a red light","Yes, the car isn't moving","Yes, if it's quick","Only to read, not send"], c:0, why:"The distracted driving law applies even while stopped at red lights."},
+  {id:"brk-03", d:"breakdown", q:"When can a driver use a hand-held phone?", a:["To call 911 in an emergency","To text at a stop sign","To change songs","Any time under 30 km/h"], c:0, why:"Calling emergency services is allowed. Otherwise, hand-held phones are not allowed while driving."},
+  {id:"brk-04", d:"breakdown", q:"A learner driver has a tiny amount of cannabis in their system. What happens?", a:["Immediate licence suspension — GDL drivers have zero tolerance","Nothing, if they feel fine","A warning","A small fine only"], c:0, why:"Under IRS ZERO: Novice, any alcohol or drugs means an immediate suspension for Class 7 and Class 5-GDL drivers."},
+  {id:"brk-05", d:"breakdown", q:"Who is responsible for making sure passengers under 16 wear a seatbelt?", a:["The driver","The passengers themselves","Their parents","No one"], c:0, why:"The driver must make sure everyone under 16 is properly buckled up."},
+  {id:"brk-06", d:"breakdown", q:"By law, which children must ride in a child safety seat?", a:["Children under 6 who weigh 18 kg (40 lb) or less","All children under 16","Only babies","No one — it's just advice"], c:0, why:"Under 6 and 18 kg or less = child safety seat, correctly installed."},
+  {id:"brk-07", d:"breakdown", q:"After a collision, when must you report it to police?", a:["If anyone is hurt, or combined damage is $5,000 or more","Never","Only if it's your fault","Only if the other driver asks"], c:0, why:"Report to police if anyone is injured or the total damage is $5,000 or more. Also report damage to public property like signs or signals."},
+  {id:"brk-08", d:"breakdown", q:"Your car starts to skid on ice. What should you do?", a:["Ease off the gas and steer where you want to go","Slam on the brakes","Turn the wheel hard the other way","Speed up"], c:0, why:"Stay calm, take your foot off the gas, and look and steer where you want to go."},
+  {id:"brk-09", d:"breakdown", q:"Your car stalls on railway tracks and a train is coming. What do you do?", a:["Get everyone out and move away from the tracks","Stay in the car and keep trying to start it","Wait for the train to stop","Push the car"], c:0, why:"Get out fast and move away from the tracks, toward the train at an angle so you're not hit by debris. Then call for help."},
+  {id:"brk-10", d:"breakdown", q:"A tire blows out while you're driving. What should you do?", a:["Hold the wheel firmly, ease off the gas, and slow down gradually","Brake as hard as you can","Swerve to the shoulder immediately","Speed up"], c:0, why:"Braking hard can make you lose control. Keep a firm grip, ease off, and pull over when slowed."},
+  {id:"brk-11", d:"breakdown", q:"Before driving in winter, what must you clear of snow and ice?", a:["All windows, mirrors, lights and the roof","Just a small spot on the windshield","Only the front window","Nothing if you're going a short distance"], c:0, why:"You need to see and be seen. Snow sliding off the roof can also blind you or the driver behind."},
+  {id:"brk-12", d:"breakdown", q:"You're feeling very sleepy while driving. What's the best thing to do?", a:["Pull over somewhere safe and rest","Turn up the music","Open the window and keep going","Drive faster to get home sooner"], c:0, why:"Fatigue slows your reactions like alcohol does. Stop and rest."},
+  {id:"brk-13", d:"breakdown", q:"Your car starts to hydroplane (slide on water). What should you do?", a:["Ease off the gas and keep the wheel straight — don't brake hard","Brake hard","Turn sharply","Speed up to get through it"], c:0, why:"Let the car slow down until the tires grip again."},
+  {id:"brk-14", d:"breakdown", q:"How many demerit points can a GDL driver get for having more passengers than seat belts?", a:["2","0","6","8"], c:0, why:"GDL drivers get 2 demerit points for driving with more passengers than seat belts."}
+);
+
+/* ---------- INTERSECTION PLAZA ---------- */
+function intersectionsIntel(){
+  const r1 = "Right-of-way means who goes first. At an uncontrolled intersection with no signs or lights, yield to the vehicle on your right. At a four-way stop, the first vehicle to stop goes first. If two stop at the same time, the one on the right goes first. When turning left, yield to oncoming traffic and pedestrians.";
+  const r2 = "Pedestrians in a crosswalk always go first. Never pass a vehicle that is stopped at a crosswalk.";
+  const r3 = "In a roundabout, traffic goes counter-clockwise. Yield to traffic already inside, don't stop once you're in, and signal right before your exit.";
+  const r4 = "School zones and playground zones are 30 kilometres per hour unless signs say otherwise. Playground zones are in effect every day from 8:30 a.m. to one hour after sunset. You may not pass another vehicle in a school zone while it's in effect.";
+  const r5 = "At a railway crossing with flashing lights, or when a train is coming within 500 metres, stop at least 5 metres but no more than 15 metres from the nearest rail.";
+  return `
+  <div class="panel">
+    <div class="vocab"><span>right-of-way = who goes first</span><span>yield = let others go first</span><span>uncontrolled = no signs or lights</span><span>crosswalk = where people cross</span></div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Who goes first?</h3>${sayBtn(r1)}</div>
+      <div class="split">
+        <ul class="checks">
+          <li><b>No signs or lights?</b> Yield to the vehicle on your <b>right</b>.</li>
+          <li><b>Four-way stop:</b> first to stop, first to go. Tie? The one on the <b>right</b> goes.</li>
+          <li><b>Turning left:</b> yield to <b>oncoming</b> traffic and pedestrians.</li>
+          <li><b>Green light:</b> still yield to anyone already in the intersection.</li>
+          <li><b>Siren coming?</b> Don't enter the intersection. Pull right when it's safe.</li>
+        </ul>
+        ${crossDiagram()}
+      </div>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Turning on a red light</h3>${sayBtn("Right on red: allowed after a full stop, if no sign says no. Left on red: only from a one-way street onto another one-way street, after a full stop.")}</div>
+      <ul class="checks">
+        <li><b>Right on red:</b> allowed after a <b>full stop</b>, if it's safe and no sign says no.</li>
+        <li><b>Left on red:</b> only from a <b>one-way</b> street onto another <b>one-way</b> street, after a full stop.</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <div class="row" style="justify-content:space-between"><b>🚶 Pedestrians</b>${sayBtn(r2)}</div>
+      <ul class="checks" style="margin-top:.4em"><li>People in a <b>crosswalk</b> go first — always.</li><li><b>Never pass</b> a vehicle stopped at a crosswalk. Someone may be hidden in front of it.</li><li>A <b>white cane</b> or <b>guide dog</b>? Stop and let them cross.</li></ul>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Roundabouts</h3>${sayBtn(r3)}</div>
+      <ul class="checks"><li>Traffic goes <b>counter-clockwise</b>.</li><li><b>Yield</b> to traffic already in the roundabout.</li><li>Don't stop once you're in. <b>Signal right</b> before your exit.</li></ul>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>School and playground zones</h3>${sayBtn(r4)}</div>
+      <div class="stages">
+        <div class="stage"><div class="snum">30</div><b>School zone</b><div class="muted">School days, times on the sign</div></div>
+        <div class="stage"><div class="snum">30</div><b>Playground zone</b><div class="muted">Every day, 8:30 a.m. to 1 hr after sunset</div></div>
+        <div class="stage"><div class="snum">🚫</div><b>No passing</b><div class="muted">In a school zone while it's in effect</div></div>
+      </div>
+      <p class="full-only">These are the default times and speeds. Some towns post different times — the sign always wins.</p>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Railway crossings</h3>${sayBtn(r5)}</div>
+      <p>Lights flashing, gates down, or a train within <b>500 m</b>? Stop <b>5 to 15 m</b> from the nearest rail. Trains can't stop quickly — they always go first.</p>
+    </div>
+  </div>`;
+}
+MISSIONS["intersections"] = {
+  intel: intersectionsIntel,
+  flash: [
+    {front:"No signs or lights — two cars arrive together", title:"Car on the right goes first", text:"Yield to the vehicle on your right."},
+    {front:"Four-way stop — who goes first?", title:"First to stop", text:"Tie? The car on the right goes."},
+    {front:"Turning left on a green light", title:"Yield to oncoming traffic", text:"And to pedestrians crossing."},
+    {front:"Right turn on a red light", title:"Allowed after a full stop", text:"Unless a sign says no. Yield to pedestrians."},
+    {front:"Left turn on a red light", title:"One-way onto one-way only", text:"After a full stop, if no sign says no."},
+    {front:"Car stopped at a crosswalk beside you", title:"Don't pass it", text:"Someone may be crossing in front of it."},
+    {front:"Roundabout direction", title:"Counter-clockwise", text:"Yield to traffic already inside."},
+    {front:"School and playground zone speed", title:"30 km/h", text:"Unless signs say otherwise."},
+    {front:"Playground zone hours", title:"8:30 a.m. to 1 hr after sunset", text:"Every day, unless signs say otherwise."},
+    {front:"Passing in a school zone", title:"Not allowed", text:"While the zone is in effect."},
+    {front:"Railway crossing — where to stop", title:"5 to 15 m from the rail", text:"When lights flash or a train is within 500 m."},
+    {front:"Light turns green, car still turning", title:"Wait", text:"Yield to anyone already in the intersection."}
+  ],
+  sort: {title:"You Go or You Wait?", how:"Tap a situation, then decide: do you go, or do you wait?",
+    groups:{ go:{title:"You go", hint:"You have the right-of-way", icon:"✅"}, wait:{title:"You wait", hint:"You must yield", icon:"✋"} },
+    items:[
+      {label:"You were first to stop at a four-way stop", group:"go", why:"First to stop, first to go."},
+      {label:"No signs: a car arrives at the same time, on your RIGHT", group:"wait", why:"Yield to the vehicle on your right."},
+      {label:"No signs: a car arrives at the same time, on your LEFT", group:"go", why:"You're on its right, so you go first."},
+      {label:"Turning left on green, a car is coming straight at you", group:"wait", why:"Left turns yield to oncoming traffic."},
+      {label:"A pedestrian is stepping into the crosswalk", group:"wait", why:"Pedestrians in crosswalks go first."},
+      {label:"Entering a roundabout, a car is already circling", group:"wait", why:"Yield to traffic already in the roundabout."},
+      {label:"You're in the roundabout, a car is waiting to enter", group:"go", why:"Traffic inside the roundabout has the right-of-way."},
+      {label:"An ambulance with its siren is approaching", group:"wait", why:"Emergency vehicles go first."},
+      {label:"Green light, but a car is still finishing its turn", group:"wait", why:"Yield to vehicles already in the intersection."},
+      {label:"A train is coming within 500 m of the crossing", group:"wait", why:"Stop 5–15 m back. Trains always go first."},
+      {label:"Yield sign, and the cross street is completely clear", group:"go", why:"Yield means go only when it's clear — and it is."},
+      {label:"Four-way stop, you stop at the same time as a car on your left", group:"go", why:"Tie goes to the car on the right — that's you."}
+    ]},
+  tf: [
+    {s:"At an uncontrolled intersection, yield to the vehicle on your right.", t:true, why:"That's the rule when there are no signs or lights."},
+    {s:"A green light means you can go even if a car is still in the intersection.", t:false, why:"You still yield to anyone already in the intersection."},
+    {s:"You can turn right on a red light after a full stop, unless a sign says no.", t:true, why:"Stop fully, check, then turn if it's safe."},
+    {s:"You can turn left on a red light from any street.", t:false, why:"Only from a one-way onto another one-way."},
+    {s:"It's okay to pass a car that has stopped at a crosswalk if you're careful.", t:false, why:"Never pass a vehicle stopped for a crosswalk."},
+    {s:"Traffic in a roundabout travels counter-clockwise.", t:true, why:"Yield to traffic inside, then signal right to exit."},
+    {s:"Cars waiting to enter a roundabout have the right-of-way.", t:false, why:"Traffic already in the roundabout goes first."},
+    {s:"Playground zones only apply on school days.", t:false, why:"Playground zones are in effect every day."},
+    {s:"You may not pass another vehicle in a school zone while it's in effect.", t:true, why:"No passing in an active school zone."},
+    {s:"At a railway crossing you should stop between 5 and 15 metres from the nearest rail.", t:true, why:"Close enough to see, far enough to be safe."},
+    {s:"If two cars stop at a four-way stop at the same time, the car on the left goes first.", t:false, why:"The car on the right goes first."},
+    {s:"When turning left, you yield to oncoming traffic and pedestrians.", t:true, why:"Left turns cross other traffic, so they yield."}
+  ]
+};
+
+/* ---------- HIGHWAY RUN ---------- */
+function highwayIntel(){
+  const r1 = "If there's no speed sign: 50 kilometres per hour in cities and towns, 80 on rural roads, and 100 on provincial highways. Some cities set a lower limit, like 40. The posted sign always wins, and you should slow down in bad conditions.";
+  const r2 = "Keep at least a two-second gap behind the vehicle ahead. Pick a sign or pole. When the car ahead passes it, count one thousand one, one thousand two. If you reach it before you finish counting, you're too close. Leave much more space on wet, snowy or icy roads.";
+  const r3 = "Headlights must be on from one hour after sunset to one hour before sunrise, and any time you can't see 150 metres ahead. Switch to low beams within 300 metres of an oncoming vehicle, and within 150 metres when you're following someone. In fog, use low beams.";
+  const r4 = "Keep right except to pass. Pass on the left only where it's allowed and safe. A solid line on your side means no passing. Never speed up while someone is passing you.";
+  const r5 = "Merging: use the acceleration lane to match highway speed, then merge into a safe gap. Exiting: slow down in the exit lane, not on the highway. Missed your exit? Take the next one. Never back up or turn around on a highway.";
+  return `
+  <div class="panel">
+    <div class="vocab"><span>unposted = no sign</span><span>following distance = gap to the car ahead</span><span>acceleration lane = on-ramp lane</span><span>low beams = regular headlights</span></div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Speed limits with no sign</h3>${sayBtn(r1)}</div>
+      <div class="stages">
+        <div class="stage"><div class="snum">50</div><b>Cities and towns</b><div class="muted">Some cities use 40</div></div>
+        <div class="stage"><div class="snum">80</div><b>Rural roads</b><div class="muted">Including gravel</div></div>
+        <div class="stage"><div class="snum">100</div><b>Provincial highways</b><div class="muted">Outside towns</div></div>
+      </div>
+      <p>The <b>posted sign always wins</b>. And a speed limit is a <b>maximum</b> — slow down for rain, snow, ice or fog.</p>
+      <div class="full-only"><p><b>Speeding demerits:</b> 16–30 km/h over = 3 points · 31–50 over = 4 · more than 50 over = 6. Remember, a GDL driver is suspended at 8.</p></div>
+    </div>
+    <div class="callout">
+      <div class="row" style="justify-content:space-between"><b>⏱️ The 2-second rule</b>${sayBtn(r2)}</div>
+      <p style="margin:.4em 0 0">When the car ahead passes a sign or pole, count <b>"one thousand one, one thousand two."</b> Reach it before you finish? You're too close. On wet, snowy or icy roads, leave <b>much more</b> space.</p>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Headlights</h3>${sayBtn(r3)}</div>
+      <ul class="checks">
+        <li><b>On</b> from 1 hour after sunset to 1 hour before sunrise — and any time you <b>can't see 150 m</b> ahead.</li>
+        <li><b>Low beams</b> within <b>300 m</b> of an oncoming vehicle.</li>
+        <li><b>Low beams</b> within <b>150 m</b> of a vehicle you're following.</li>
+        <li><b>Fog?</b> Low beams. High beams bounce back and blind you.</li>
+      </ul>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Lanes and passing</h3>${sayBtn(r4)}</div>
+      <ul class="checks">
+        <li><b>Keep right</b> except to pass.</li>
+        <li><b>Solid line</b> on your side = <b>no passing</b>. Broken line = you may pass when it's safe.</li>
+        <li>Being passed? <b>Don't speed up.</b></li>
+      </ul>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Getting on and off the highway</h3>${sayBtn(r5)}</div>
+      <ul class="checks">
+        <li><b>On-ramp:</b> speed up in the acceleration lane to match traffic, then merge into a gap.</li>
+        <li><b>Off-ramp:</b> slow down in the exit lane, not on the highway.</li>
+        <li><b>Missed your exit?</b> Take the next one. <b>Never</b> back up or turn around.</li>
+      </ul>
+    </div>
+  </div>`;
+}
+MISSIONS["highway"] = {
+  intel: highwayIntel,
+  flash: [
+    {front:"Speed limit in town with no sign", title:"50 km/h", text:"Some cities use 40. The sign always wins."},
+    {front:"Speed limit on a rural road with no sign", title:"80 km/h", text:"Including gravel roads."},
+    {front:"Speed limit on a provincial highway with no sign", title:"100 km/h", text:"Outside towns."},
+    {front:"Minimum following distance in good conditions", title:"2 seconds", text:"Much more on wet, snowy or icy roads."},
+    {front:"Low beams for oncoming traffic within…", title:"300 m", text:"Don't blind the other driver."},
+    {front:"Low beams when following within…", title:"150 m", text:"Your high beams glare in their mirrors."},
+    {front:"Headlights are required…", title:"At night or when you can't see 150 m", text:"1 hr after sunset to 1 hr before sunrise."},
+    {front:"Lights in fog", title:"Low beams", text:"High beams reflect back at you."},
+    {front:"Which lane on a multi-lane highway?", title:"Keep right", text:"Except to pass."},
+    {front:"Solid line on your side", title:"No passing", text:"Broken line = pass when safe."},
+    {front:"Missed your exit", title:"Take the next one", text:"Never reverse on a highway."},
+    {front:"16–30 km/h over the limit", title:"3 demerit points", text:"31–50 over = 4. More than 50 over = 6."}
+  ],
+  sort: {title:"Safe or Not?", how:"Tap a driving choice, then decide: safe and legal, or not?",
+    groups:{ safe:{title:"Safe and legal", hint:"Good driving", icon:"✔️"}, no:{title:"Unsafe or illegal", hint:"Don't do it", icon:"✖️"} },
+    items:[
+      {label:"Keeping 2+ seconds behind the car ahead", group:"safe", why:"That's the minimum safe gap."},
+      {label:"Passing when there's a solid line on your side", group:"no", why:"Solid line on your side = no passing."},
+      {label:"Dimming high beams when a car is 300 m away", group:"safe", why:"Required within 300 m of oncoming traffic."},
+      {label:"Using high beams in thick fog", group:"no", why:"High beams reflect off fog. Use low beams."},
+      {label:"Backing up on the highway after missing an exit", group:"no", why:"Never reverse on a highway. Take the next exit."},
+      {label:"Matching highway speed on the on-ramp", group:"safe", why:"That's how you merge safely."},
+      {label:"Speeding up while someone is passing you", group:"no", why:"Let them pass safely."},
+      {label:"Keeping right except to pass", group:"safe", why:"Slower traffic stays right."},
+      {label:"Driving 100 km/h on an unposted city street", group:"no", why:"Unposted city streets are 50 km/h."},
+      {label:"Leaving extra space on an icy road", group:"safe", why:"You need far more distance to stop on ice."},
+      {label:"Following 1 second behind a truck on the highway", group:"no", why:"Too close — and the truck can't see you."},
+      {label:"Turning headlights on in a daytime snowstorm", group:"safe", why:"Required when you can't see 150 m ahead."}
+    ]},
+  tf: [
+    {s:"If there's no sign, the speed limit in a town is 50 km/h.", t:true, why:"Unless the town sets a lower limit, like 40."},
+    {s:"If there's no sign, the speed limit on a provincial highway is 110 km/h.", t:false, why:"Unposted provincial highways are 100 km/h."},
+    {s:"In good conditions, keep at least 2 seconds behind the car ahead.", t:true, why:"More time in bad weather."},
+    {s:"Using high beams in fog helps you see better.", t:false, why:"They bounce off the fog. Use low beams."},
+    {s:"You must dim your high beams within 300 m of an oncoming vehicle.", t:true, why:"And within 150 m when following."},
+    {s:"If you miss your exit, you can back up carefully on the shoulder.", t:false, why:"Never reverse on a highway. Take the next exit."},
+    {s:"A broken line on your side means you may pass when it's safe.", t:true, why:"A solid line on your side means no passing."},
+    {s:"You should speed up when another car is passing you.", t:false, why:"Keep your speed or slow down a little."},
+    {s:"Headlights are only required when it's completely dark.", t:false, why:"Also any time you can't see 150 m ahead."},
+    {s:"Going 20 km/h over the limit costs 3 demerit points.", t:true, why:"16–30 over = 3 points."},
+    {s:"The speed limit is the speed you must drive, even on ice.", t:false, why:"It's a maximum. Slow down for conditions."},
+    {s:"On a multi-lane highway, keep right except to pass.", t:true, why:"Slower traffic stays right."}
+  ]
+};
+
+/* ---------- SHARE THE ROAD ---------- */
+function shareIntel(){
+  const r1 = "School buses. Flashing amber lights mean the bus is slowing to stop. Get ready to stop. Flashing red lights and the stop arm mean children are getting on or off. Stop about 20 metres away, whether you're behind the bus or coming toward it, unless you're on the other side of a divided highway. Passing a bus with red lights flashing costs 6 demerit points. Some cities don't use the lights, so watch for children anyway.";
+  const r2 = "Slow down, move over. When a police car, ambulance, fire truck, tow truck or highway maintenance vehicle like a snowplow is stopped with its lights flashing, move over to the far lane if it's safe. If you can't, slow to 60 kilometres per hour, or the posted speed if that's lower. If an emergency vehicle is coming with its siren on, pull to the right and stop.";
+  const r3 = "Big trucks need much more space to stop, and they have large blind spots. If you can't see the truck's mirrors, the driver can't see you. Don't cut in front of a truck, and don't squeeze in beside one that's turning right.";
+  const r4 = "People walking and biking. Yield to pedestrians at crosswalks. Stop for anyone with a white cane or guide dog. Give cyclists plenty of room when passing, and change lanes if you can. Motorcycles get a full lane.";
+  const r5 = "An orange triangle with a red border means a slow-moving vehicle, like farm equipment. Slow down early and pass only when it's safe.";
+  return `
+  <div class="panel">
+    <div class="vocab"><span>amber = yellow</span><span>stop arm = the stop sign that swings out from the bus</span><span>blind spot = where a driver can't see you</span><span>roadside worker = someone working beside traffic</span></div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>School buses</h3>${sayBtn(r1)}</div>
+      <div class="stages">
+        <div class="stage"><div class="snum" style="color:#ffb347">● ●</div><b>Amber lights flashing</b><div>Bus is slowing to stop. <b>Get ready to stop.</b></div></div>
+        <div class="stage" style="border-color:var(--bad)"><div class="snum" style="color:#ff5c7a">● ●</div><b>Red lights flashing</b><div><b>Stop</b> about <b>20 m</b> away — both directions.</div></div>
+      </div>
+      <ul class="checks">
+        <li>Only traffic on the <b>other side of a divided highway</b> (with a median) doesn't stop.</li>
+        <li>Wait until the red lights <b>stop flashing</b> and the stop arm folds in.</li>
+        <li>Passing a bus with red lights flashing: <b>6 demerit points</b>.</li>
+        <li>Some cities don't let buses use their lights. <b>Watch for children anyway.</b></li>
+      </ul>
+    </div>
+    <div class="callout">
+      <div class="row" style="justify-content:space-between"><b>🚨 Slow down, move over</b>${sayBtn(r2)}</div>
+      <p style="margin:.4em 0 .3em">Police, ambulance, fire, <b>tow trucks</b> and <b>snowplows</b> or other highway maintenance vehicles stopped with lights flashing:</p>
+      <ol style="margin:0"><li><b>Move over</b> to the far lane if it's safe.</li><li>Can't move over? Slow to <b>60 km/h</b> (or the posted speed if it's lower).</li></ol>
+      <p class="full-only" style="margin:.5em 0 0">Emergency vehicle coming with its siren on? Pull to the right and stop until it passes — but don't stop in an intersection.</p>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Big trucks</h3>${sayBtn(r3)}</div>
+      <ul class="checks">
+        <li>Trucks need <b>much more distance</b> to stop. Don't cut in front.</li>
+        <li><b>Can't see its mirrors?</b> The driver can't see you.</li>
+        <li>Trucks swing wide to turn right. <b>Don't squeeze in</b> beside them.</li>
+      </ul>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>People walking and biking</h3>${sayBtn(r4)}</div>
+      <ul class="checks">
+        <li>Yield to <b>pedestrians</b> at crosswalks.</li>
+        <li><b>White cane</b> or <b>guide dog</b>? Stop and let them cross.</li>
+        <li>Pass <b>cyclists</b> slowly with plenty of room — change lanes if you can.</li>
+        <li><b>Motorcycles</b> get a full lane. Don't share it.</li>
+      </ul>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Slow-moving vehicles</h3>${sayBtn(r5)}</div>
+      <div class="legend"><div class="item">${EXTRA_SIGNS.smv.svg}<div><b>Slow-moving vehicle</b><br>Farm equipment and other slow vehicles. Slow down early and pass only when it's safe.</div></div></div>
+    </div>
+  </div>`;
+}
+MISSIONS["share"] = {
+  intel: shareIntel,
+  flash: [
+    {front:"School bus: flashing AMBER lights", title:"Get ready to stop", text:"The bus is slowing down to stop."},
+    {front:"School bus: flashing RED lights", title:"Stop about 20 m away", text:"Traffic in both directions, unless divided by a median."},
+    {front:"Passing a bus with red lights flashing", title:"6 demerit points", text:"Most of a GDL driver's 8."},
+    {front:"Stopped tow truck with lights flashing", title:"Move over or slow to 60", text:"Or the posted speed if lower."},
+    {front:"Which vehicles count for slow down, move over?", title:"Police, ambulance, fire, tow, snowplow", text:"Any roadside worker vehicle with lights flashing."},
+    {front:"Siren coming toward you", title:"Pull right and stop", text:"Not in the middle of an intersection."},
+    {front:"Can't see a truck's mirrors", title:"The driver can't see you", text:"Back off or pass safely."},
+    {front:"Cutting in front of a big truck", title:"Dangerous", text:"Trucks need much more distance to stop."},
+    {front:"Passing a cyclist", title:"Slow down, give lots of room", text:"Change lanes if you can."},
+    {front:"Pedestrian with a white cane or guide dog", title:"Stop and let them cross", text:"They may not be able to see you."},
+    {front:"Motorcycle in your lane", title:"Don't share the lane", text:"Motorcycles get a full lane."},
+    {svg:EXTRA_SIGNS.smv.svg, title:"Slow-moving vehicle", text:"Farm equipment ahead. Slow down early.", sub:"Orange triangle, red border"}
+  ],
+  sort: {title:"Who Is It?", how:"Tap a rule, then tap who it's about.",
+    groups:{
+      bus:{title:"School bus", hint:"Children getting on and off", icon:"🚌"},
+      emerg:{title:"Emergency and roadside", hint:"Police, ambulance, fire, tow, snowplow", icon:"🚨"},
+      people:{title:"Walking and biking", hint:"Pedestrians and cyclists", icon:"🚶"},
+      truck:{title:"Big trucks", hint:"Semis and large vehicles", icon:"🚛"}
+    },
+    items:[
+      {label:"Stop about 20 m back when red lights flash", group:"bus", why:"That's the school bus rule."},
+      {label:"Amber lights mean get ready to stop", group:"bus", why:"The bus is about to stop."},
+      {label:"Watch for children even if the lights aren't on", group:"bus", why:"Some cities don't use the lights."},
+      {label:"Move over, or slow to 60 km/h when stopped with lights flashing", group:"emerg", why:"Slow down, move over."},
+      {label:"Pull to the right and stop when you hear a siren", group:"emerg", why:"Let emergency vehicles through."},
+      {label:"Snowplows with flashing lights count too", group:"emerg", why:"Highway maintenance vehicles are covered."},
+      {label:"Yield at crosswalks", group:"people", why:"Pedestrians in crosswalks go first."},
+      {label:"Give plenty of room when passing", group:"people", why:"Cyclists can wobble or swerve."},
+      {label:"Stop for a white cane or guide dog", group:"people", why:"They may not be able to see you."},
+      {label:"If you can't see its mirrors, the driver can't see you", group:"truck", why:"Big blind spots."},
+      {label:"Needs much more distance to stop — don't cut in", group:"truck", why:"Heavy vehicles take longer to stop."},
+      {label:"Swings wide to turn right — don't squeeze in", group:"truck", why:"You could get trapped beside it."}
+    ]},
+  tf: [
+    {s:"When a school bus has red lights flashing, traffic in both directions must stop.", t:true, why:"Unless you're on the other side of a divided highway."},
+    {s:"Amber lights on a school bus mean it's safe to speed past.", t:false, why:"Amber means the bus is about to stop. Get ready to stop."},
+    {s:"You should stop about 20 m from a school bus with red lights flashing.", t:true, why:"About 4–5 car lengths."},
+    {s:"Passing a school bus with red lights flashing costs 2 demerit points.", t:false, why:"It's 6 demerit points."},
+    {s:"The slow down, move over rule also covers tow trucks and snowplows.", t:true, why:"Any roadside worker vehicle with lights flashing."},
+    {s:"If you can't move over for a stopped ambulance, slow to 60 km/h or the posted speed if lower.", t:true, why:"That's the law."},
+    {s:"If you can't see a truck's mirrors, the truck driver can still see you.", t:false, why:"You're in its blind spot."},
+    {s:"It's fine to share a lane with a motorcycle.", t:false, why:"Motorcycles get a full lane."},
+    {s:"You should stop for a pedestrian with a white cane or guide dog.", t:true, why:"Give them the right-of-way."},
+    {s:"An orange triangle with a red border means a slow-moving vehicle.", t:true, why:"Like farm equipment. Slow down early."},
+    {s:"When a siren is coming, stop right where you are, even in an intersection.", t:false, why:"Pull to the right and stop, but not in an intersection."},
+    {s:"Big trucks can stop faster than cars.", t:false, why:"They need much more distance to stop."}
+  ]
+};
+
+/* ---------- BREAKDOWN BAY ---------- */
+function breakdownIntel(){
+  const r1 = "Distracted driving. You can't use a hand-held phone while driving, even when stopped at a red light. The penalty is a 390 dollar fine and 3 demerit points. You may call 911 in an emergency. A phone in hands-free mode, set up before you drive, is allowed.";
+  const r2 = "Impaired driving. Learner and probationary drivers must have zero alcohol and zero drugs, including cannabis. Any amount means an immediate licence suspension.";
+  const r3 = "Seatbelts. Everyone must wear one. The driver must make sure passengers under 16 are buckled up. Children under 6 who weigh 18 kilograms or less must be in a child safety seat. GDL drivers get 2 demerit points for more passengers than seat belts.";
+  const r4 = "After a collision: stop. Check for injuries and call 911 if anyone is hurt. Exchange information. Report to police if anyone is injured or total damage is 5,000 dollars or more. Also report damage to public property like signs or signals.";
+  const r5 = "Emergencies. In a skid, ease off the gas and steer where you want to go. Don't slam the brakes. After a tire blowout, hold the wheel firmly and slow down gradually. If you're stalled on railway tracks and a train is coming, get everyone out and away. If you're sleepy, pull over and rest.";
+  const r6 = "Winter. Clear snow and ice off all windows, mirrors, lights and the roof. Slow down and leave much more following distance. Watch for black ice on bridges and in shady spots. Keep a winter emergency kit in the car.";
+  return `
+  <div class="panel">
+    <div class="vocab"><span>distracted = not paying attention</span><span>impaired = affected by alcohol or drugs</span><span>collision = crash</span><span>skid = tires sliding</span></div>
+    <div class="callout">
+      <div class="row" style="justify-content:space-between"><b>📵 Distracted driving</b>${sayBtn(r1)}</div>
+      <ul class="checks" style="margin-top:.4em">
+        <li><b>No hand-held phone</b> while driving — <b>even at a red light</b>.</li>
+        <li>Penalty: <b>$390</b> and <b>3 demerit points</b>.</li>
+        <li><b>Allowed:</b> calling <b>911</b> in an emergency, and a phone in <b>hands-free</b> mode.</li>
+      </ul>
+      <p class="full-only" style="margin:.5em 0 0">The law also covers things like texting, reading, writing, grooming, and typing into a GPS while driving. Set everything up before you go.</p>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Impaired driving</h3>${sayBtn(r2)}</div>
+      <p>Learners and probationary drivers: <b>zero</b> alcohol and <b>zero</b> drugs — <b>including cannabis</b>. Any amount = <b>immediate licence suspension</b> (Alberta's IRS ZERO: Novice program).</p>
+      <p class="full-only">Fully licensed drivers face roadside penalties from a blood alcohol level of 0.05, and criminal charges at 0.08 or more. There is no "safe" amount of cannabis before driving.</p>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Seatbelts and child seats</h3>${sayBtn(r3)}</div>
+      <ul class="checks">
+        <li><b>Everyone</b> wears a seatbelt.</li>
+        <li>The <b>driver</b> is responsible for passengers <b>under 16</b>.</li>
+        <li>Under <b>6</b> and <b>18 kg (40 lb)</b> or less? <b>Child safety seat</b>, correctly installed.</li>
+        <li>GDL drivers: more passengers than seat belts = <b>2 demerit points</b>.</li>
+      </ul>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>After a collision</h3>${sayBtn(r4)}</div>
+      <ol>
+        <li><b>Stop.</b> Never leave the scene.</li>
+        <li><b>Check for injuries</b> — call <b>911</b> if anyone is hurt.</li>
+        <li><b>Exchange information</b> with the other driver.</li>
+        <li><b>Report to police</b> if anyone is hurt or damage is <b>$5,000 or more</b>.</li>
+      </ol>
+      <p class="full-only">Hit a sign, traffic signal or other public property? Report it to police even if the damage is less than $5,000.</p>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>When things go wrong</h3>${sayBtn(r5)}</div>
+      <div class="legend">
+        <div class="item"><div style="font-size:34px">🧊</div><div><b>Skid</b><br>Ease off the gas. <b>Steer where you want to go.</b> Don't slam the brakes.</div></div>
+        <div class="item"><div style="font-size:34px">💥</div><div><b>Tire blowout</b><br>Hold the wheel firmly. Ease off. Slow down gradually.</div></div>
+        <div class="item"><div style="font-size:34px">💧</div><div><b>Hydroplaning</b><br>Ease off the gas, keep the wheel straight, don't brake hard.</div></div>
+        <div class="item"><div style="font-size:34px">🚂</div><div><b>Stalled on tracks</b><br>Get everyone <b>out and away</b>. Call for help.</div></div>
+        <div class="item"><div style="font-size:34px">😴</div><div><b>Sleepy</b><br>Pull over somewhere safe and rest.</div></div>
+      </div>
+    </div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Alberta winter driving</h3>${sayBtn(r6)}</div>
+      <ul class="checks">
+        <li><b>Clear it all:</b> windows, mirrors, lights and the roof.</li>
+        <li><b>Slow down</b> and leave <b>much more</b> following distance.</li>
+        <li>Watch for <b>black ice</b> on bridges, overpasses and shady spots.</li>
+        <li>Keep a <b>winter kit</b>: scraper, blanket, warm clothes, booster cables, flashlight.</li>
+      </ul>
+    </div>
+  </div>`;
+}
+MISSIONS["breakdown"] = {
+  intel: breakdownIntel,
+  flash: [
+    {front:"Distracted driving penalty", title:"$390 + 3 demerits", text:"Applies even at a red light."},
+    {front:"When can you use a hand-held phone?", title:"To call 911", text:"Otherwise, hands-free only."},
+    {front:"Alcohol or cannabis for GDL drivers", title:"Zero", text:"Any amount = immediate suspension."},
+    {front:"Who buckles up passengers under 16?", title:"The driver", text:"It's the driver's responsibility."},
+    {front:"Who needs a child safety seat?", title:"Under 6 and 18 kg or less", text:"Correctly installed."},
+    {front:"Report a collision to police when…", title:"Anyone is hurt or damage is $5,000+", text:"Also if you damage public property."},
+    {front:"Skid on ice", title:"Steer where you want to go", text:"Ease off the gas. Don't slam the brakes."},
+    {front:"Tire blowout", title:"Hold firm, ease off", text:"Slow down gradually."},
+    {front:"Stalled on railway tracks", title:"Get out and away", text:"Then call for help."},
+    {front:"Feeling sleepy", title:"Pull over and rest", text:"Fatigue slows you down like alcohol."},
+    {front:"Before driving in winter", title:"Clear all snow and ice", text:"Windows, mirrors, lights and the roof."},
+    {front:"GDL: more passengers than seat belts", title:"2 demerit points", text:"Never more passengers than belts."}
+  ],
+  sort: {title:"Do It or Don't?", how:"Tap a choice, then decide: do it, or don't.",
+    groups:{ yes:{title:"Do it", hint:"The safe choice", icon:"👍"}, no:{title:"Don't do it", hint:"Unsafe or illegal", icon:"🚫"} },
+    items:[
+      {label:"Clear snow off the windows, lights and roof", group:"yes", why:"You need to see and be seen."},
+      {label:"Slam the brakes when you start to skid", group:"no", why:"Ease off and steer where you want to go."},
+      {label:"Steer where you want to go in a skid", group:"yes", why:"Your hands follow your eyes."},
+      {label:"Check a text at a red light", group:"no", why:"The law applies even when you're stopped."},
+      {label:"Call 911 on your phone after a crash", group:"yes", why:"Emergency calls are allowed."},
+      {label:"Drive after one drink as a learner", group:"no", why:"GDL drivers must have zero alcohol."},
+      {label:"Pull over somewhere safe when you're sleepy", group:"yes", why:"Rest before you keep going."},
+      {label:"Drive away after a small crash", group:"no", why:"Always stop at a collision."},
+      {label:"Report a crash where someone is hurt", group:"yes", why:"Injuries must be reported to police."},
+      {label:"Stay in a stalled car on the tracks", group:"no", why:"Get everyone out and away."},
+      {label:"Let a 10-year-old ride without a seatbelt", group:"no", why:"The driver must buckle up anyone under 16."},
+      {label:"Hold the wheel firmly after a tire blowout", group:"yes", why:"And slow down gradually."}
+    ]},
+  tf: [
+    {s:"You can use a hand-held phone while stopped at a red light.", t:false, why:"The law applies even at red lights."},
+    {s:"The distracted driving penalty is $390 and 3 demerit points.", t:true, why:"That's the current penalty."},
+    {s:"You may use a hand-held phone to call 911.", t:true, why:"Emergency calls are allowed."},
+    {s:"A learner with a small amount of cannabis in their system is fine if they feel okay.", t:false, why:"Zero tolerance. Any amount = suspension."},
+    {s:"The driver is responsible for passengers under 16 wearing seatbelts.", t:true, why:"It's the driver's job."},
+    {s:"Every collision must be reported to police.", t:false, why:"Report if anyone is hurt or damage is $5,000 or more (or public property is damaged)."},
+    {s:"In a skid, slam on the brakes as hard as you can.", t:false, why:"Ease off the gas and steer where you want to go."},
+    {s:"If your car stalls on the tracks with a train coming, get everyone out and away.", t:true, why:"Then call for help."},
+    {s:"Opening the window is a good way to beat sleepiness and keep driving.", t:false, why:"Pull over and rest."},
+    {s:"You only need to clear a small spot on the windshield in winter.", t:false, why:"Clear all windows, mirrors, lights and the roof."},
+    {s:"Children under 6 who weigh 18 kg or less must be in a child safety seat.", t:true, why:"That's Alberta law."},
+    {s:"After a tire blowout, brake as hard as you can.", t:false, why:"Hold firm, ease off, and slow down gradually."}
+  ]
+};
+
+/* ---------- Sign Street briefing ---------- */
+function signIntel(){
+  const shapes = [
+    ["stop","Octagon — 8 sides","STOP. Only stop signs use this shape."],
+    ["yield","Upside-down triangle","YIELD. Let others go first."],
+    ["curve","Diamond","WARNING. Something is ahead."],
+    ["school","Pentagon — 5 sides","SCHOOL zone or school crossing."],
+    ["crossbuck","X shape (crossbuck)","RAILWAY crossing. Trains go first."],
+    ["pennant","Pennant","NO PASSING zone. On the left side of the road."]
+  ];
+  const colours = [
+    ["#c8102e","Red","Stop, yield, or not allowed"],
+    ["#ffffff","White","A rule you must obey"],
+    ["#ffcc00","Yellow","Warning"],
+    ["#ff7a00","Orange","Construction"],
+    ["#c6ff00","Yellow-green","School or people crossing"],
+    ["#0b7a3b","Green","Directions"],
+    ["#1f4ea8","Blue","Services"],
+    ["#6b3d1f","Brown","Parks and tourist places"]
+  ];
+  const quick1 = "Signs talk to you with shape and colour. Learn the shapes and colours and you can understand a sign even before you can read it.";
+  return `
+  <div class="panel">
+    <div class="vocab" aria-label="Key words"><span>regulatory = a rule</span><span>warning = heads up</span><span>yield = let others go first</span><span>right-of-way = who goes first</span></div>
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Signs talk with SHAPE and COLOUR</h3>${sayBtn(quick1)}</div>
+      <p class="quick-only">${quick1}</p>
+      <div class="full-only"><p>Traffic signs are grouped by what they do. <b>Regulatory signs</b> tell you the law — things you must or must not do, like stopping, yielding, or obeying a speed limit. <b>Warning signs</b> tell you about a hazard or change in the road ahead, so you have time to slow down. <b>Information and guide signs</b> help you find places and services. Each group uses its own shapes and colours, so you can recognize a sign from a distance, at night, or when it's covered in snow.</p></div>
+    </div>
+
+    <h3 style="font-size:26px;margin-top:18px">Shapes to know</h3>
+    <div class="legend">${shapes.map(s=>`<div class="item">${SIGNS[s[0]].svg}<div><b>${s[1]}</b><br>${s[2]}</div></div>`).join("")}</div>
+
+    <h3 style="font-size:26px;margin-top:18px">Colours to know</h3>
+    <div class="legend">${colours.map(c=>`<div class="item"><div class="swatch" style="background:${c[0]}"></div><div><b>${c[1]}</b><br>${c[2]}</div></div>`).join("")}</div>
+
+    <div class="callout">
+      <div class="row" style="justify-content:space-between"><b>🛑 Where to stop at a stop sign</b>${sayBtn("Where to stop at a stop sign. First choice: at the stop line. No line? Stop before the crosswalk. No crosswalk? Stop before you enter the intersection.")}</div>
+      <ol style="margin:.4em 0 0">
+        <li>At the <b>stop line</b>.</li>
+        <li>No line? Stop before the <b>crosswalk</b>.</li>
+        <li>No crosswalk? Stop before you <b>enter the intersection</b>.</li>
+      </ol>
+      <p class="full-only" style="margin:.5em 0 0">A stop is a full stop — the wheels stop turning. Then look left, right and left again, and go only when the way is clear.</p>
+    </div>
+
+    <div class="intel">
+      <div class="row" style="justify-content:space-between"><h3>Signal lights</h3>${sayBtn("Signal lights. Solid red: stop. Solid yellow: stop if you can do it safely. Green: go if the way is clear. Flashing red: treat it like a stop sign. Flashing yellow: slow down and go with caution.")}</div>
+      <div class="legend">
+        <div class="item"><div class="swatch" style="background:#e11;border-radius:50%"></div><div><b>Solid red</b><br>Stop.</div></div>
+        <div class="item"><div class="swatch" style="background:#fc0;border-radius:50%"></div><div><b>Solid yellow</b><br>Stop if you can do it safely.</div></div>
+        <div class="item"><div class="swatch" style="background:#1b1;border-radius:50%"></div><div><b>Green</b><br>Go if the way is clear.</div></div>
+        <div class="item"><div class="swatch" style="background:radial-gradient(#f55,#900);border-radius:50%;border:3px dashed #fff"></div><div><b>Flashing red</b><br>Treat it like a stop sign.</div></div>
+        <div class="item"><div class="swatch" style="background:radial-gradient(#ff6,#c90);border-radius:50%;border:3px dashed #fff"></div><div><b>Flashing yellow</b><br>Slow down, go with caution.</div></div>
+      </div>
+      <p class="full-only">Even on a green light, you must yield to pedestrians and vehicles still in the intersection. A yellow light means the signal is about to turn red — don't speed up to beat it.</p>
+    </div>
+
+  </div>`;
+}
+
+/* ---------- Helpers ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const app = $("#app");
+const esc = t => String(t).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const starsHTML = (n, max=5) => `<span class="starrow" aria-label="${n} of ${max} stars">${"★".repeat(n)}<span class="off">${"★".repeat(max-n)}</span></span>`;
+const canSpeak = "speechSynthesis" in window;
+function speak(text){
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = .9; u.lang = "en-CA"; speechSynthesis.speak(u); }
+  catch(e){ toast("Read-aloud isn't available in this browser."); }
+}
+const sayBtn = text => canSpeak ? `<button class="spk" data-say="${esc(text)}">🔊 Read</button>` : "";
+let toastT;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),3000); }
+const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch(e){} } };
+const sess = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ v==null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k,v); }catch(e){} } };
+const root = document.documentElement;
+const speakOn = () => root.classList.contains("speak");
+const fmtDate = d => { try{ return new Date(d).toLocaleDateString("en-CA",{month:"short",day:"numeric"}); }catch(e){ return ""; } };
+
+/* =========================================================
+   SIGN-IN, OPEN DISTRICTS AND TRACKING
+   ========================================================= */
+const DEMO = !API_URL;
+const ST = { token: sess.get("gta-token"), user: null, open: new Set(DEFAULT_OPEN), prog: {}, history: [], ready: false };
+const isTeacher = () => DEMO || (ST.user && ST.user.role === "teacher");
+
+async function api(action, extra){
+  if(DEMO) throw Object.assign(new Error("Preview mode"), {code:"demo"});
+  const res = await fetch(API_URL, {method:"POST", body: JSON.stringify(Object.assign({action, token:ST.token}, extra||{}))});
+  const j = await res.json();
+  if(!j.ok){
+    if(j.code === "signin"){ signOut(true); }
+    throw Object.assign(new Error(j.error || "Something went wrong."), {code:j.code});
+  }
+  return j.data;
+}
+
+/* Local copy of progress: used in preview mode, and while the sheet can't be reached. */
+const localKey = () => "gta-prog-" + (ST.user ? ST.user.id : "demo");
+function loadLocal(){ try{ const p = JSON.parse(store.get(localKey())); if(p){ ST.prog = p.prog||{}; ST.history = p.history||[]; } }catch(e){} }
+function saveLocal(){ store.set(localKey(), JSON.stringify({prog:ST.prog, history:ST.history.slice(0,40)})); }
+
+function applyProgress(data){
+  ST.prog = (data && data.progress) || {};
+  ST.history = (data && data.history) || [];
+  if(data && data.open) ST.open = new Set(data.open);
+}
+
+/* What the reading tools are set to, so the sheet shows which supports each student uses. */
+function toolsInUse(){
+  const t = [];
+  if(speakOn()) t.push("read-aloud");
+  const f = root.getAttribute("data-font"); if(f) t.push(f==="dys" ? "dyslexia font" : "serif font");
+  const z = root.getAttribute("data-size"); if(z) t.push("text size " + z);
+  if(document.body.classList.contains("full")) t.push("full reading");
+  return t.join(", ");
+}
+
+/* Results waiting to be sent (no internet, sheet busy…) */
+const QKEY = () => "gta-queue-" + (ST.user ? ST.user.id : "x");
+function queueGet(){ try{ return JSON.parse(store.get(QKEY())) || []; }catch(e){ return []; } }
+function queueSet(q){ store.set(QKEY(), q.length ? JSON.stringify(q) : null); }
+async function flushQueue(){
+  if(DEMO || !ST.token || isTeacher()) return;
+  let q = queueGet(); if(!q.length) return;
+  const left = [];
+  for(const item of q){ try{ await api("record", item); } catch(e){ if(e.code === "signin") return; left.push(item); } }
+  queueSet(left);
+}
+
+/* Record one thing a student did. type: view | practice | check | test */
+async function record(r){
+  r = Object.assign({tools: toolsInUse(), at: new Date().toISOString()}, r);
+  // update local progress right away
+  if(r.type !== "view"){
+    const p = ST.prog[r.activity] || {attempts:0, best:null, bestTotal:r.total||0, last:null};
+    p.attempts++; p.last = r.at;
+    if(r.score != null && (p.best == null || r.score/(r.total||1) > p.best/(p.bestTotal||1))){ p.best = r.score; p.bestTotal = r.total; }
+    ST.prog[r.activity] = p;
+    if(r.type === "check" || r.type === "test") ST.history.unshift({activity:r.activity, score:r.score, total:r.total, at:r.at});
+  } else {
+    const p = ST.prog[r.activity] || {attempts:0, secs:0}; p.secs = (p.secs||0) + (r.secs||0); p.attempts = (p.attempts||0) + 1; p.last = r.at; ST.prog[r.activity] = p;
+  }
+  if(DEMO || isTeacher()){ saveLocal(); return; }
+  try{ await api("record", r); flushQueue(); }
+  catch(e){ if(e.code !== "signin"){ const q = queueGet(); q.push(r); queueSet(q); } }
+}
+
+/* Time spent reading Mission Intel (sent when they leave the tab). */
+let viewing = null;
+function startView(activity, district){ endView(); viewing = {activity, district, t: Date.now()}; }
+function endView(){
+  if(!viewing) return;
+  const secs = Math.round((Date.now() - viewing.t)/1000), v = viewing; viewing = null;
+  if(secs >= 5) record({type:"view", activity:v.activity, district:v.district, secs: Math.min(secs, 3600)});
+}
+document.addEventListener("visibilitychange", () => { if(document.hidden) endView(); });
+
+function signOut(expired){
+  const t = ST.token; ST.token = null; ST.user = null; ST.prog = {}; ST.history = [];
+  sess.set("gta-token", null); sess.set("gta-user", null);
+  if(t && !expired) fetch(API_URL, {method:"POST", body: JSON.stringify({action:"logout", token:t})}).catch(()=>{});
+  syncUserBar(); renderSignIn(expired ? "Your session ended. Please sign in again." : "");
+}
+
+function syncUserBar(){
+  const b = $("#userBox"); if(!b) return;
+  if(DEMO){ b.innerHTML = `<span class="chip" title="Add your API_URL to turn on sign-in and tracking">👁️ Preview mode</span>`; return; }
+  if(!ST.user){ b.innerHTML = ""; return; }
+  b.innerHTML = `<a class="chip" href="#progress" style="text-decoration:none">👤 ${esc(ST.user.nickname)}${ST.user.role==="teacher"?" (teacher)":""}</a><button class="chip" id="outBtn">Sign out</button>`;
+  $("#outBtn").onclick = () => signOut(false);
+}
+
+/* ---------- Sign-in screen ---------- */
+let NICKS = null;
+function renderSignIn(msg){
+  $("#hero").style.display = ""; $("#hero").classList.add("compact");
+  app.innerHTML = `<div class="panel signin">
+    <div class="kicker">Driver check-in</div>
+    <h2>Sign in to start your missions</h2>
+    <p class="muted">Pick your nickname and type your PIN. Your teacher gave you both.</p>
+    <label>Nickname
+      <select id="siNick"><option value="">Loading…</option></select></label>
+    <label>PIN
+      <input id="siPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+    <button class="btn" id="siGo">Sign in ▸</button>
+    <p class="simsg" id="siMsg" role="status">${esc(msg||"")}</p>
+  </div>`;
+  const sel = $("#siNick"), m = $("#siMsg");
+  const fill = list => {
+    const byClass = {};
+    list.forEach(s => (byClass[s.cls||""] = byClass[s.cls||""] || []).push(s));
+    const groups = Object.keys(byClass).sort();
+    sel.innerHTML = `<option value="">Pick your nickname</option>` + groups.map(g => {
+      const opts = byClass[g].sort((a,b)=>a.nickname.localeCompare(b.nickname)).map(s=>`<option value="${esc(s.id)}">${esc(s.nickname)}</option>`).join("");
+      return g && groups.length > 1 ? `<optgroup label="${esc(g)}">${opts}</optgroup>` : opts;
+    }).join("");
+  };
+  (NICKS ? Promise.resolve(NICKS) : api("nicknames").then(n => (NICKS = n)))
+    .then(fill).catch(() => { sel.innerHTML = `<option value="">Can't load names</option>`; m.textContent = "Can't reach the class tracker right now. Check your internet and refresh the page."; });
+  const go = async () => {
+    if(!sel.value){ m.textContent = "Pick your nickname first."; return; }
+    const pin = $("#siPin").value.trim(); if(!pin){ m.textContent = "Type your PIN."; return; }
+    m.textContent = "Signing in…"; $("#siGo").disabled = true;
+    try{
+      const r = await api("login", {studentId: sel.value, pin});
+      ST.token = r.token; ST.user = r.me; sess.set("gta-token", r.token); sess.set("gta-user", JSON.stringify(r.me));
+      applyProgress(r); syncUserBar(); flushQueue();
+      if(!location.hash || location.hash === "#home") route(); else location.hash = "home";
+    }catch(e){ m.textContent = e.message; $("#siGo").disabled = false; $("#siPin").value = ""; $("#siPin").focus(); }
+  };
+  $("#siGo").onclick = go;
+  $("#siPin").addEventListener("keydown", e => { if(e.key === "Enter") go(); });
+}
+
+/* ---------- Start-up ---------- */
+async function boot(){
+  if(DEMO){ ST.user = {id:"demo", nickname:"Preview", role:"teacher"}; loadLocal(); ST.ready = true; syncUserBar(); route(); return; }
+  app.innerHTML = `<div class="panel"><p>Starting your engine…</p></div>`;
+  if(ST.token){
+    try{ const r = await api("me"); ST.user = r.me; applyProgress(r); ST.ready = true; syncUserBar(); flushQueue(); route(); return; }
+    catch(e){ if(e.code !== "signin"){ // offline: carry on with what this browser knows
+      try{ ST.user = JSON.parse(sess.get("gta-user")); }catch(_){}
+      if(ST.user){ loadLocal(); ST.ready = true; syncUserBar(); route(); toast("Can't reach the class tracker. Your work will be sent when you're back online."); return; }
+    } }
+  }
+  try{ const c = await api("config"); if(c && c.open) ST.open = new Set(c.open); }catch(e){}
+  ST.ready = true; syncUserBar(); renderSignIn();
+}
+
+/* ---------- Open / closed ---------- */
+const hasContent = id => !!MISSIONS[id] || id === "mock-test";
+const isOpen = id => ST.open.has(id);
+const canEnter = id => hasContent(id) && (isOpen(id) || isTeacher());
+
+/* ---------- Stars ---------- */
+const checkStars = id => { const p = ST.prog[id + ":check"]; if(!p || p.best == null) return 0; return Math.max(0, Math.min(5, p.best - ((p.bestTotal||10) - 5))); };
+function totalStars(){ return DISTRICTS.filter(d=>!d.final).reduce((a,d)=>a+checkStars(d.id),0); }
+function rating(){
+  const s = totalStars();
+  if(s>=25) return "Road Legend"; if(s>=15) return "Road Ready"; if(s>=8) return "Smooth Operator"; if(s>=1) return "Rookie Driver"; return "New Recruit";
+}
+
+/* ---------- Top controls ---------- */
+let level = store.get("gta-level") || "quick";
+function syncControls(){
+  document.body.classList.toggle("full", level==="full");
+  $("#levelBtn").setAttribute("aria-pressed", level==="full");
+  $("#levelBtn").textContent = level==="full" ? "📖 Reading: Full" : "📖 Reading: Quick";
+}
+$("#levelBtn").onclick = () => { level = level==="full" ? "quick" : "full"; store.set("gta-level", level); syncControls(); };
+document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if(b){ e.stopPropagation(); speak(b.dataset.say); } });
+
+/* ---------- Router ---------- */
+function route(){
+  if(!ST.ready) return;
+  endView();
+  const h = (location.hash || "#home").slice(1);
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if(!DEMO && !ST.user){ renderSignIn(); return; }
+  $("#hero").style.display = h==="home" ? "" : "none"; $("#hero").classList.remove("compact");
+  if(h==="mock-test") canEnter("mock-test") ? renderMockIntro() : lockedPage("mock-test");
+  else if(h==="materials") renderMaterials();
+  else if(h==="progress") renderProgress();
+  else if(MISSIONS[h]) canEnter(h) ? renderMission(h) : lockedPage(h);
+  else renderHome();
+  syncControls();
+  if(h!=="home") window.scrollTo({top:0});
+}
+window.addEventListener("hashchange", route);
+
+function lockedPage(id){
+  const d = DISTRICTS.find(x=>x.id===id) || {name:"This mission", icon:"🔒"};
+  app.innerHTML = `<div class="crumbs"><a href="#home">◂ Back to the map</a></div>
+    <div class="panel" style="text-align:center;padding:40px 20px"><div style="font-size:64px">🔒</div><h2 style="font-size:40px">${esc(d.name)}</h2>
+    <p>This district is still locked. Your teacher will open it when the class gets there.</p></div>`;
+}
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  const mock = ST.prog["mock-test"];
+  const teacherNote = !DEMO && isTeacher() ? `<div class="banner">👩‍🏫 Teacher view: every built district is open for you, and your results aren't saved. Open districts for students on the <b>Settings</b> tab of the tracker sheet.</div>`
+    : DEMO ? `<div class="banner">👁️ <b>Preview mode.</b> Sign-in and tracking turn on once the tracker sheet is connected. You can see every built district; students only see the ones you open.</div>` : "";
+  app.innerHTML = `${teacherNote}
+    <div class="status">
+      <div class="stat"><div class="kicker">Safe Driver Stars</div><div class="num">★ ${totalStars()}</div></div>
+      <div class="stat"><div class="kicker">Driver Rating</div><div class="num">${rating()}</div></div>
+      <div class="stat"><div class="kicker">Best Registry Run</div><div class="num">${mock && mock.best!=null ? mock.best+" / "+mock.bestTotal : "—"}</div></div>
+    </div>
+    <div class="map-title">
+      <div><div class="kicker">Mission Select</div><h2>Map of Permit City</h2></div>
+      <div class="muted">Pick an open district. Each one has a briefing, practice, and a mission check.</div>
+    </div>
+    <div class="map">
+      ${DISTRICTS.map(d => {
+        const open = isOpen(d.id), built = hasContent(d.id), enter = canEnter(d.id);
+        const cls = d.final ? (enter ? "final open" : "final locked") : enter ? "open" : "locked";
+        let badge;
+        if(isTeacher() && built) badge = open ? `<span class="badge go">Open to students</span>` : `<span class="badge soon">Closed to students</span>`;
+        else if(d.final) badge = enter ? `<span class="badge boss">Final mission</span>` : `<span class="badge soon">🔒 Locked</span>`;
+        else badge = enter ? `<span class="badge go">Open</span>` : `<span class="badge soon">🔒 Locked</span>`;
+        if(!built && isTeacher()) badge = `<span class="badge soon">Not built yet</span>`;
+        return `<button class="district ${cls}" data-go="${d.id}" data-ok="${enter}">
+          ${badge}
+          <div class="icon" aria-hidden="true">${d.icon}</div>
+          <h3>${d.name}</h3>
+          <div class="desc">${d.desc}</div>
+          ${d.final ? `<div class="muted" style="font-size:.95rem">${mock && mock.best!=null ? "Best: "+mock.best+"/"+mock.bestTotal : "Not attempted"}</div>` : starsHTML(checkStars(d.id))}
+        </button>`;
+      }).join("")}
+    </div>
+    <a class="panel linkcard" href="#materials" style="margin-top:22px;display:flex">
+      <div><div class="kicker">Headquarters</div><b style="font-size:1.25rem">📚 Course Materials</b><br><span class="muted">The official Driver's Guide, Alberta's rules, extra practice sites and class resources.</span></div><span class="arrow" aria-hidden="true">▸</span></a>
+    <div class="panel" style="margin-top:18px">
+      <div class="kicker">How it works</div>
+      <p style="margin:.4em 0 0">Every district has <b>Mission Intel</b> (what to know), <b>practice games</b>, and a <b>Mission Check</b> worth up to 5 Safe Driver Stars. New districts open as the class gets to them. When the <b>Registry Run</b> opens, it works like the real test. Tap your name at the top to see <b>My Progress</b>. Use the <b>Reading</b> switch at the top for shorter or fuller explanations, and the buttons at the bottom right to change the font, make text bigger, or turn on read-aloud.</p>
+    </div>`;
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+    if(b.dataset.ok==="true") location.hash = b.dataset.go;
+    else toast("🔒 " + b.querySelector("h3").textContent + (hasContent(b.dataset.go) ? " opens when the class gets there." : " is coming soon."));
+  });
+}
+
+/* ---------- MISSION PAGE (any district) ---------- */
+const tabState = {};
+function missionTabs(id){
+  const m = MISSIONS[id], t = [["intel","Mission Intel"],["flash","Flashcards"]];
+  if(m.sort) t.push(["sort", m.sort.title]);
+  if(m.tf) t.push(["tf","Rule or Myth"]);
+  t.push(["video","Videos"],["check","Mission Check"]);
+  return t;
+}
+function renderMission(id){
+  const d = DISTRICTS.find(x=>x.id===id), m = MISSIONS[id], tabs = missionTabs(id);
+  const tab = tabState[id] || "intel";
+  const done = k => { const p = ST.prog[id+":"+k]; return p && p.attempts; };
+  app.innerHTML = `
+    <div class="crumbs"><a href="#home">◂ Back to the map</a></div>
+    ${isTeacher() && !isOpen(id) ? `<div class="banner">Closed to students — only you can see this right now.</div>` : ""}
+    <div class="mission-head">
+      <div style="font-size:56px" aria-hidden="true">${d.icon}</div>
+      <div><div class="kicker">Mission ${d.num} · District</div><h2>${d.name}</h2><div>${starsHTML(checkStars(id))}</div></div>
+    </div>
+    <div class="tabs" role="tablist">
+      ${tabs.map((t,i)=>`<button class="tab" role="tab" data-tab="${t[0]}" aria-selected="${tab===t[0]}"><span class="n">${done(t[0]) ? "✔" : i+1}</span>${t[1]}</button>`).join("")}
+    </div>
+    <div id="mBody"></div>`;
+  app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tabState[id] = b.dataset.tab; renderMission(id); });
+  const body = $("#mBody");
+  const nextOf = k => { const i = tabs.findIndex(t=>t[0]===k); return tabs[i+1]; };
+  const nextBtn = k => { const n = nextOf(k); return n ? `<button class="btn" data-mnext="${n[0]}">Next: ${n[1]} ▸</button>` : ""; };
+  body.onclick = e => { const n = e.target.closest("[data-mnext]"); if(n){ tabState[id] = n.dataset.mnext; renderMission(id); } };
+  if(tab==="intel"){ body.innerHTML = m.intel() + `<div class="row" style="margin-top:14px">${nextBtn("intel")}</div>`; startView(id+":intel", id); }
+  if(tab==="flash") flashcards(body, id, m.flash, nextBtn("flash"));
+  if(tab==="sort") sortGame(body, id, m.sort, nextBtn("sort"));
+  if(tab==="tf") ruleOrMyth(body, id, m.tf, nextBtn("tf"));
+  if(tab==="video") body.innerHTML = videosHTML(id) + `<div class="row" style="margin-top:14px">${nextBtn("video")}</div>`;
+  if(tab==="check") runQuiz(body, {pool: BANK.filter(q=>q.d===d.bank), count:10, mode:"practice", kind:"check", missionId:id, district:id});
+  syncControls();
+}
+
+/* ---------- Flashcards ---------- */
+function flashcards(body, id, cards, next){
+  let order = shuffle(cards.map((_,i)=>i)), i = 0, seen = new Set(), sent = false; const t0 = Date.now();
+  function draw(){
+    const c = cards[order[i]]; seen.add(order[i]);
+    if(seen.size === cards.length && !sent){ sent = true; record({type:"practice", activity:id+":flash", district:id, score:cards.length, total:cards.length, secs:Math.round((Date.now()-t0)/1000)}); }
+    body.innerHTML = `<div class="panel card-stage">
+      <div class="muted">Card ${i+1} of ${cards.length} · Tap the card to flip it</div>
+      <button class="flash" id="fc" aria-label="Flashcard. Press to flip.">
+        <div class="flash-inner">
+          <div class="face front">${c.svg ? c.svg + `<small>What does this sign mean?</small>` : `<div class="fq">${esc(c.front)}</div><small>Think of the answer, then flip</small>`}</div>
+          <div class="face back"><div class="big">${esc(c.title)}</div><div>${esc(c.text)}</div>${c.sub?`<small>${esc(c.sub)}</small>`:""}</div>
+        </div>
+      </button>
+      <div class="row" style="justify-content:center">
+        <button class="btn alt" id="prev" ${i===0?"disabled":""}>◂ Back</button>
+        ${sayBtn((c.front ? c.front + ". " : "") + c.title + ". " + c.text)}
+        <button class="btn alt" id="shuf">🔀 Shuffle</button>
+        ${i<cards.length-1 ? `<button class="btn" id="nxt">Next card ▸</button>` : next.replace("Next:", "Done! Next:")}
+      </div></div>`;
+    $("#fc").onclick = () => $("#fc").classList.toggle("flipped");
+    $("#prev").onclick = () => { if(i>0){i--;draw();} };
+    $("#shuf").onclick = () => { order = shuffle(order); i=0; draw(); };
+    const n = $("#nxt"); if(n) n.onclick = () => { i++; draw(); };
+  }
+  draw();
+}
+
+/* ---------- Sort game (signs or text) ---------- */
+function sortGame(body, id, cfg, next){
+  let remaining = shuffle(cfg.items.map((_,i)=>i)), picked = null, mistakes = 0; const t0 = Date.now();
+  const placed = {}; Object.keys(cfg.groups).forEach(g => placed[g] = []);
+  const tileHTML = (it, small) => it.svg ? it.svg : `<span>${esc(it.label)}</span>`;
+  function draw(msg="", ok=null, flashBin=null){
+    const textMode = !cfg.items[0].svg;
+    body.innerHTML = `<div class="panel">
+      <div class="row" style="justify-content:space-between"><div><div class="kicker">${esc(cfg.title)}</div>${esc(cfg.how)}</div><div class="muted">Left: ${remaining.length} · Mistakes: ${mistakes}</div></div>
+      <div class="tray ${textMode?"text":""}">${remaining.length ? remaining.map(k=>`<button class="tile ${textMode?"ttile":""}" data-k="${k}" aria-pressed="${picked===k}" aria-label="${esc(cfg.items[k].label)}">${tileHTML(cfg.items[k])}</button>`).join("") : `<div style="align-self:center;font-weight:700">🎉 All sorted! ${mistakes===0?"No mistakes!":mistakes+" mistake"+(mistakes>1?"s":"")+"."}</div>`}</div>
+      <div class="bins">${Object.entries(cfg.groups).map(([g,G])=>`<button class="bin ${flashBin===g?(ok?"flash-good":"flash-bad"):""}" data-g="${g}"><h3>${G.icon} ${esc(G.title)}</h3><div class="muted" style="font-size:.95rem">${esc(G.hint)}</div><div class="placed ${textMode?"text":""}">${placed[g].map(k=>textMode?`<span class="pchip">${esc(cfg.items[k].label)}</span>`:cfg.items[k].svg).join("")}</div></button>`).join("")}</div>
+      <div class="feedback" style="color:${ok===false?"var(--bad)":"var(--good)"}">${esc(msg)}</div>
+      ${remaining.length===0 ? `<div class="row" style="justify-content:center"><button class="btn alt" id="again">Play again</button>${next}</div>` : ""}
+    </div>`;
+    body.querySelectorAll(".tile").forEach(t => t.onclick = () => { picked = +t.dataset.k; draw(); if(speakOn()) speak(cfg.items[picked].label); });
+    body.querySelectorAll(".bin").forEach(b => b.onclick = () => {
+      if(picked===null){ draw("Tap one first.", false); return; }
+      const g = b.dataset.g, it = cfg.items[picked];
+      if(it.group===g){
+        placed[g].push(picked); remaining = remaining.filter(k=>k!==picked); picked=null;
+        draw("✔ Right! " + it.label + " — " + it.why, true, g);
+        if(!remaining.length) record({type:"practice", activity:id+":sort", district:id, score:Math.max(0, cfg.items.length-mistakes), total:cfg.items.length, mistakes, secs:Math.round((Date.now()-t0)/1000)});
+      } else { mistakes++; draw("Not quite. Try another group.", false, g); }
+    });
+    const a = $("#again"); if(a) a.onclick = () => sortGame(body, id, cfg, next);
+  }
+  draw();
+}
+
+/* ---------- Rule or Myth (true / false) ---------- */
+function ruleOrMyth(body, id, items, next){
+  const list = shuffle(items).slice(0, 10); let i = 0, score = 0, answered = null; const t0 = Date.now(); const missed = [];
+  function draw(){
+    if(i >= list.length){
+      record({type:"practice", activity:id+":tf", district:id, score, total:list.length, secs:Math.round((Date.now()-t0)/1000), missed: missed.map(x=>x.s.slice(0,60))});
+      body.innerHTML = `<div class="panel"><div class="result-banner"><div class="display ${score>=8?"passed":"failed"}">${score>=8?"MYTHS BUSTED":"KEEP PRACTISING"}</div>
+        <div class="display" style="font-size:2.75rem;margin-top:8px">${score} / ${list.length}</div>
+        <div class="row" style="justify-content:center;margin-top:10px"><button class="btn alt" id="again">↻ New round</button>${next}</div></div>
+        ${missed.length?`<h3 style="font-size:1.6rem">Check these again</h3><div class="review">${missed.map(x=>`<div class="r"><b>${esc(x.s)}</b><br>${x.t?"✔ RULE (true)":"✖ MYTH (false)"} — <span class="muted">${esc(x.why)}</span></div>`).join("")}</div>`:""}</div>`;
+      $("#again").onclick = () => ruleOrMyth(body, id, items, next); return;
+    }
+    const it = list[i];
+    body.innerHTML = `<div class="panel"><div class="qwrap">
+      <div class="row" style="justify-content:space-between"><div class="kicker">Rule or Myth · ${i+1} of ${list.length}</div>${sayBtn(it.s + ". Rule, or myth?")}</div>
+      <div class="progress"><div style="width:${i/list.length*100}%"></div></div>
+      <div class="qtext tfq">“${esc(it.s)}”</div>
+      <div class="tfbtns">
+        <button class="tfb rule ${answered!==null && it.t?"right":""} ${answered===true && !it.t?"wrong":""}" data-v="1" ${answered!==null?"disabled":""}>✔ RULE<br><small>It's true</small></button>
+        <button class="tfb myth ${answered!==null && !it.t?"right":""} ${answered===false && it.t?"wrong":""}" data-v="0" ${answered!==null?"disabled":""}>✖ MYTH<br><small>It's false</small></button>
+      </div>
+      ${answered!==null ? `<div class="why">${answered===it.t?"✔ <b>Correct!</b> ":"✖ <b>Not quite.</b> "}${esc(it.why)}</div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="tfn">${i===list.length-1?"Finish ▸":"Next ▸"}</button></div>` : ""}
+    </div></div>`;
+    body.querySelectorAll(".tfb").forEach(b => b.onclick = () => { answered = b.dataset.v==="1"; if(answered===it.t) score++; else missed.push(it); draw(); });
+    const n = $("#tfn"); if(n) n.onclick = () => { i++; answered = null; draw(); };
+  }
+  draw();
+}
+
+function videosHTML(id){
+  const list = VIDEOS[id] || [];
+  return `<div class="panel">
+    <div class="kicker">Videos</div>
+    ${list.length ? `<div class="legend">${list.map(v=>`<a class="item" href="${esc(v.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div style="font-size:38px">▶️</div><div><b>${esc(v.title)}</b><br><span class="muted">${v.mins?v.mins+" min · ":""}Opens in a new tab</span></div></a>`).join("")}</div>`
+    : `<p>Your teacher will add videos for this mission here.</p>`}
+  </div>`;
+}
+
+/* ---------- QUIZ ENGINE (mission checks + Registry Run) ---------- */
+function runQuiz(body, opts){
+  const qs = shuffle(opts.pool).slice(0, opts.count).map(q => {
+    const order = shuffle([0,1,2,3]); return Object.assign({}, q, {opts: order.map(i=>q.a[i]), right: order.indexOf(q.c)});
+  });
+  if(!qs.length){ body.innerHTML = `<div class="panel"><p>Questions for this mission are coming soon.</p></div>`; return; }
+  const picks = new Array(qs.length).fill(null); const t0 = Date.now();
+  let i = 0, revealed = false;
+  function draw(){
+    const q = qs[i], L = "ABCD";
+    const readText = q.q + ". " + q.opts.map((o,k)=>L[k]+": "+o).join(". ");
+    body.innerHTML = `<div class="panel"><div class="qwrap">
+      <div class="row" style="justify-content:space-between"><div class="kicker">${opts.kind==="test"?"Registry Run":"Mission Check"} · Question ${i+1} of ${qs.length}</div>${sayBtn(readText)}</div>
+      <div class="progress"><div style="width:${(i)/qs.length*100}%"></div></div>
+      ${q.sign ? `<div class="qsign">${signSVG(q.sign)}</div>` : ""}
+      <div class="qtext">${esc(q.q)}</div>
+      <div class="answers">${q.opts.map((o,k)=>{
+        let c = "ans";
+        if(revealed){ if(k===q.right) c+=" right"; else if(k===picks[i]) c+=" wrong"; }
+        else if(picks[i]===k) c+=" chosen";
+        return `<button class="${c}" data-k="${k}" ${revealed?"disabled":""}><span class="L">${L[k]}</span><span>${esc(o)}</span></button>`;
+      }).join("")}</div>
+      ${revealed ? `<div class="why">${picks[i]===q.right?"✔ <b>Correct!</b> ":"✖ <b>Not quite.</b> "}${esc(q.why)}</div>` : ""}
+      <div class="row" style="margin-top:16px;justify-content:space-between">
+        <button class="btn alt" id="qprev" ${(i===0||opts.mode==="practice")?"style='visibility:hidden'":""}>◂ Back</button>
+        <button class="btn" id="qnext" ${picks[i]===null?"disabled":""}>${nextLabel()}</button>
+      </div></div></div>`;
+    body.querySelectorAll(".ans").forEach(b => b.onclick = () => { picks[i] = +b.dataset.k; if(opts.mode==="practice") revealed = true; draw(); });
+    $("#qnext").onclick = next;
+    const p = $("#qprev"); if(p) p.onclick = () => { if(i>0){ i--; draw(); } };
+  }
+  function nextLabel(){ if(opts.mode==="practice" && !revealed) return "Choose an answer"; return i===qs.length-1 ? "Finish ▸" : "Next ▸"; }
+  function next(){
+    if(picks[i]===null) return;
+    if(i<qs.length-1){ i++; revealed=false; draw(); window.scrollTo({top:body.offsetTop-20,behavior:"smooth"}); }
+    else finish();
+  }
+  function finish(){
+    const score = qs.reduce((s,q,k)=> s + (picks[k]===q.right?1:0), 0);
+    const missed = qs.filter((q,k)=>picks[k]!==q.right);
+    const secs = Math.round((Date.now()-t0)/1000);
+    const base = {type: opts.kind, activity: opts.kind==="test" ? "mock-test" : opts.missionId+":check", district: opts.district||"all",
+      score, total: qs.length, secs, asked: qs.map(q=>q.id), missed: missed.map(q=>q.id), qtext: Object.fromEntries(qs.map(q=>[q.id, q.q])), mode: opts.mode};
+    const prevStars = opts.missionId ? checkStars(opts.missionId) : 0;
+    let banner, extra = "";
+    if(opts.kind==="test"){
+      const passMark = Math.ceil(qs.length * 25/30), pass = score >= passMark;
+      banner = `<div class="display ${pass?"passed":"failed"}">${pass?"MISSION PASSED":"MISSION FAILED"}</div>
+        <div class="display" style="font-size:2.75rem;margin-top:8px">${score} / ${qs.length}</div>
+        <p>${pass ? (qs.length===30 ? "That's a passing score on the real test. Keep it up!" : "Passing score! (Pass mark: "+passMark+")") : `You need ${passMark} to pass — that's ${passMark-score} more. Review the ones you missed and try again.`}</p>`;
+    } else {
+      const stars = Math.max(0, Math.min(5, score - (qs.length-5)));
+      const good = score >= Math.ceil(qs.length*.83);
+      banner = `<div class="display ${good?"passed":"failed"}">${good?"MISSION COMPLETE":"KEEP PRACTISING"}</div>
+        <div class="display" style="font-size:2.75rem;margin-top:8px">${score} / ${qs.length}</div>
+        <div style="font-size:2.1rem">${starsHTML(stars)}</div>
+        <p>${stars>prevStars ? "New best! Stars saved." : prevStars ? `Your best is still ${prevStars} star${prevStars>1?"s":""}.` : "Get 6 or more right to start earning stars."}</p>`;
+      extra = `<p class="muted" style="font-size:.95rem">Stars: 10 right = 5 ★ · 9 = 4 ★ · 8 = 3 ★ · 7 = 2 ★ · 6 = 1 ★</p>`;
+    }
+    body.innerHTML = `<div class="panel"><div class="result-banner">${banner}${extra}
+      <div class="confidence" id="conf"><b>How ready do you feel for questions like these?</b>
+        <div class="row" style="justify-content:center;margin-top:8px">
+          ${[["1","😟 Not yet"],["2","🙂 Getting there"],["3","😀 Pretty ready"],["4","😎 Test ready"]].map(c=>`<button class="btn alt" data-c="${c[0]}">${c[1]}</button>`).join("")}
+        </div></div>
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <button class="btn" id="retry">↻ Try again</button><a class="btn alt" href="#home" style="text-decoration:none">Back to map</a>
+      </div></div>
+      ${missed.length ? `<h3 style="font-size:1.75rem">Review what you missed</h3><div class="review">${missed.map(q=>`<div class="r"><b>${esc(q.q)}</b><br>✔ ${esc(q.opts[q.right])}<br><span class="muted">${esc(q.why)}</span></div>`).join("")}</div>` : `<p style="text-align:center;font-weight:700">Perfect run — nothing to review! 🌴</p>`}
+    </div>`;
+    // Save the score right away; the "how ready" answer is added to the same row if they give one.
+    base.at = new Date().toISOString();
+    record(base);
+    body.querySelectorAll("[data-c]").forEach(b => b.onclick = async () => {
+      $("#conf").innerHTML = "<b>Thanks! Saved.</b>";
+      if(DEMO || isTeacher()) return;
+      try{ await api("confidence", {at: base.at, activity: base.activity, confidence: b.dataset.c}); }catch(e){}
+    });
+    $("#retry").onclick = () => runQuiz(body, opts);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  draw();
+}
+
+/* ---------- REGISTRY RUN ---------- */
+function mockPool(){
+  const banks = DISTRICTS.filter(d => !d.final && (isTeacher() || isOpen(d.id))).map(d => d.bank);
+  return BANK.filter(q => banks.includes(q.d));
+}
+function renderMockIntro(){
+  const p = ST.prog["mock-test"], pool = mockPool(), n = Math.min(30, pool.length), pass = Math.ceil(n*25/30);
+  app.innerHTML = `
+    <div class="crumbs"><a href="#home">◂ Back to the map</a></div>
+    <div class="mission-head"><div style="font-size:56px" aria-hidden="true">🏁</div>
+      <div><div class="kicker">Final Mission</div><h2>Registry Run</h2><div class="muted">${p && p.best!=null?"Your best: "+p.best+" / "+p.bestTotal:"No attempts yet"}</div></div></div>
+    <div class="panel" id="mtIntro">
+      <p style="margin-top:0">${n===30 ? `This works like the real Alberta knowledge test: <b>30 multiple-choice questions</b>, and you need <b>25 right</b> to pass.` : `This run has <b>${n} questions</b> from the districts you've unlocked so far. Pass mark: <b>${pass}</b> (the same 83% as the real test).`}</p>
+      <div class="callout">🔊 <b>Did you know?</b> At the registry you can ask for the Class 7 test to be read aloud. Tap the <b>🔊</b> button at the bottom right to practise that way.</div>
+      <div class="modes">
+        <button class="mode" id="mTest"><h3>🏁 Test mode</h3><div class="muted">No hints. See your score and review at the end — just like the registry.</div></button>
+        <button class="mode" id="mPractice"><h3>🎯 Practice mode</h3><div class="muted">See the right answer and why after every question.</div></button>
+      </div>
+    </div>
+    <div id="mtBody" style="margin-top:18px"></div>`;
+  const start = mode => { $("#mtIntro").style.display="none"; runQuiz($("#mtBody"), {pool, count:n, mode, kind:"test", district:"all"}); };
+  $("#mTest").onclick = () => start("test");
+  $("#mPractice").onclick = () => start("practice");
+}
+
+/* ---------- MY PROGRESS ---------- */
+function renderProgress(){
+  const acts = [["intel","Mission Intel","time"],["flash","Flashcards","done"],["sort","Sort game","score"],["tf","Rule or Myth","score"],["check","Mission Check","score"]];
+  const rows = DISTRICTS.filter(d => !d.final && MISSIONS[d.id] && (isTeacher() || isOpen(d.id))).map(d => {
+    const tabs = missionTabs(d.id).map(t=>t[0]);
+    return `<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="font-size:1.7rem">${d.icon} ${d.name}</h3>${starsHTML(checkStars(d.id))}</div>
+      <table class="ptable"><thead><tr><th>Activity</th><th>Tries</th><th>Best</th><th>Last</th></tr></thead><tbody>
+      ${acts.filter(a=>tabs.includes(a[0])).map(a => {
+        if(a[0]==="sort") a = ["sort", MISSIONS[d.id].sort.title, "score"];
+        const p = ST.prog[d.id+":"+a[0]];
+        const best = !p ? "—" : a[2]==="time" ? Math.max(1, Math.round((p.secs||0)/60)) + " min read" : a[2]==="done" ? "✔ All cards" : (p.best!=null ? p.best+" / "+p.bestTotal : "—");
+        return `<tr class="${p?"":"todo"}"><td>${a[1]}</td><td>${p ? p.attempts : "Not yet"}</td><td>${best}</td><td>${p && p.last ? fmtDate(p.last) : ""}</td></tr>`;
+      }).join("")}</tbody></table></div>`;
+  }).join("");
+  const hist = ST.history.filter(h => h.activity==="mock-test").slice(0,8);
+  app.innerHTML = `
+    <div class="crumbs"><a href="#home">◂ Back to the map</a></div>
+    <div class="mission-head"><div style="font-size:56px" aria-hidden="true">📊</div>
+      <div><div class="kicker">Driver record</div><h2>My Progress</h2><div class="muted">${esc(ST.user ? ST.user.nickname : "")} · ★ ${totalStars()} Safe Driver Stars · ${rating()}</div></div></div>
+    ${rows || `<div class="panel"><p>No districts are open yet.</p></div>`}
+    <div class="panel"><h3 style="font-size:1.7rem">🏁 Registry Run</h3>
+      ${hist.length ? `<table class="ptable"><thead><tr><th>Date</th><th>Score</th><th>Result</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${fmtDate(h.at)}</td><td>${h.score} / ${h.total}</td><td>${h.score >= Math.ceil(h.total*25/30) ? "✔ Pass" : "Not yet"}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No Registry Runs yet.</p>`}
+    </div>`;
+}
+
+/* ---------- Reading tools: Ff font · AA text size · 🔊 read aloud (same as Basecamp) ---------- */
+(function(){
+  const FONTS = [["std","Standard"],["serif","Serif"],["dys","Dyslexia-friendly"]];
+  const SIZES = [["1","Normal"],["2","Larger"],["3","Large"],["4","Extra large"],["5","Largest"]];
+  const tools = document.createElement("div"); tools.className = "a11y"; tools.setAttribute("aria-label","Reading tools");
+  tools.innerHTML =
+    `<div class="pick fonts" id="fontPick" role="group" aria-label="Font" hidden><span class="lbl">Font</span>${FONTS.map(([k,n])=>`<button type="button" data-font="${k}" aria-pressed="false" title="${n}"><span aria-hidden="true" class="f-${k}">Aa</span><span class="sr">${n}</span></button>`).join("")}</div>` +
+    `<div class="pick sizes" id="sizePick" role="group" aria-label="Text size" hidden><span class="lbl">Text size</span>${SIZES.map(([k,n])=>`<button type="button" data-size="${k}" aria-pressed="false" title="${n}"><span aria-hidden="true" class="s${k}">A</span><span class="sr">${n}</span></button>`).join("")}</div>` +
+    `<button type="button" data-t="font" aria-expanded="false" aria-controls="fontPick" title="Font"><span aria-hidden="true" class="f-btn">Ff</span><span class="sr">Font</span></button>` +
+    `<button type="button" data-t="size" aria-expanded="false" aria-controls="sizePick" title="Text size"><span aria-hidden="true">A</span><b aria-hidden="true">A</b><span class="sr">Text size</span></button>` +
+    (canSpeak ? `<button type="button" data-t="speak" aria-pressed="false" title="Read aloud">🔊<span class="sr">Read aloud</span></button>` : "");
+  document.body.appendChild(tools);
+  const fontBox = $("#fontPick"), sizeBox = $("#sizePick"), fontBtn = tools.querySelector("[data-t=font]"), sizeBtn = tools.querySelector("[data-t=size]");
+  const setFont = k => {
+    if(!FONTS.some(f=>f[0]===k)) k = "std";
+    if(k==="std") root.removeAttribute("data-font"); else root.setAttribute("data-font",k);
+    fontBox.querySelectorAll("[data-font]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.font===k));
+    fontBtn.classList.toggle("on", k!=="std"); store.set("bc-font",k);
+  };
+  const setSize = n => {
+    n = String(Math.min(5, Math.max(1, Number(n)||1)));
+    if(n==="1") root.removeAttribute("data-size"); else root.setAttribute("data-size",n);
+    sizeBox.querySelectorAll("[data-size]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.size===n));
+    sizeBtn.classList.toggle("on", n!=="1"); store.set("bc-size",n);
+  };
+  const open = (box, btn, on) => {
+    [[fontBox,fontBtn],[sizeBox,sizeBtn]].forEach(([b,t]) => { if(b!==box){ b.hidden = true; t.setAttribute("aria-expanded", false); } });
+    box.hidden = !on; btn.setAttribute("aria-expanded", on);
+    if(on) (box.querySelector("[aria-pressed=true]") || box.querySelector("button")).focus();
+  };
+  fontBtn.onclick = () => open(fontBox, fontBtn, fontBox.hidden);
+  sizeBtn.onclick = () => open(sizeBox, sizeBtn, sizeBox.hidden);
+  fontBox.onclick = e => { const b = e.target.closest("[data-font]"); if(b) setFont(b.dataset.font); };
+  sizeBox.onclick = e => { const b = e.target.closest("[data-size]"); if(b) setSize(b.dataset.size); };
+  fontBox.onkeydown = e => {
+    const i = FONTS.findIndex(f => f[0]===(root.getAttribute("data-font")||"std"));
+    if(e.key==="ArrowRight"||e.key==="ArrowDown"){ e.preventDefault(); setFont(FONTS[Math.min(2,i+1)][0]); fontBox.querySelector("[aria-pressed=true]").focus(); }
+    if(e.key==="ArrowLeft"||e.key==="ArrowUp"){ e.preventDefault(); setFont(FONTS[Math.max(0,i-1)][0]); fontBox.querySelector("[aria-pressed=true]").focus(); }
+    if(e.key==="Escape"){ open(fontBox,fontBtn,false); fontBtn.focus(); }
+  };
+  sizeBox.onkeydown = e => {
+    const cur = Number(root.getAttribute("data-size")||1);
+    if(e.key==="ArrowRight"||e.key==="ArrowUp"){ e.preventDefault(); setSize(cur+1); sizeBox.querySelector("[aria-pressed=true]").focus(); }
+    if(e.key==="ArrowLeft"||e.key==="ArrowDown"){ e.preventDefault(); setSize(cur-1); sizeBox.querySelector("[aria-pressed=true]").focus(); }
+    if(e.key==="Escape"){ open(sizeBox,sizeBtn,false); sizeBtn.focus(); }
+  };
+  document.addEventListener("click", e => { if(!e.target.closest(".a11y")){ open(fontBox,fontBtn,false); sizeBox.hidden = true; sizeBtn.setAttribute("aria-expanded", false); } });
+  const spk = tools.querySelector("[data-t=speak]");
+  const setSpeak = on => { root.classList.toggle("speak", on); if(spk) spk.setAttribute("aria-pressed", on); store.set("bc-speak", on?"1":"0"); if(!on && canSpeak) try{speechSynthesis.cancel();}catch(e){} };
+  if(spk) spk.onclick = () => { const on = !speakOn(); setSpeak(on); if(on) speak("Read aloud is on. Tap a speaker button to hear that part."); };
+  setFont(store.get("bc-font")||"std");
+  setSize(store.get("bc-size")||"1");
+  setSpeak(canSpeak && store.get("bc-speak")==="1");
+})();
+/* ---------- COURSE MATERIALS ---------- */
+function renderMaterials(){
+  app.innerHTML = `
+    <div class="crumbs"><a href="#home">◂ Back to the map</a></div>
+    <div class="mission-head"><div style="font-size:56px" aria-hidden="true">📚</div>
+      <div><div class="kicker">Headquarters</div><h2>Course Materials</h2><div class="muted">The official guide, Alberta's rules, extra practice and class resources. Links open in a new tab.</div></div></div>
+    <nav class="tabs" aria-label="Sections">${MATERIALS.map(s=>`<a class="tab" href="#materials" data-jump="${s.id}" style="text-decoration:none">${s.icon} ${esc(s.title)}</a>`).join("")}</nav>
+    ${MATERIALS.map(s=>`<section class="panel" id="mat-${s.id}">
+      <div class="row" style="justify-content:space-between"><h3 style="font-size:30px">${s.icon} ${esc(s.title)}</h3></div>
+      <p class="muted" style="margin:.3em 0 .8em">${esc(s.blurb)}</p>
+      ${s.links.length ? `<div class="links">${s.links.map(l=>`<a class="linkcard" href="${esc(l.url)}" target="_blank" rel="noopener">
+          <div><b>${esc(l.title)}</b>${l.tag?` <span class="badge ${l.tag==="Official"?"go":"soon"}">${esc(l.tag)}</span>`:""}<br><span class="muted">${esc(l.note||"")}</span></div><span class="arrow" aria-hidden="true">↗</span></a>`).join("")}</div>`
+        : `<p class="muted">Your teacher will add materials here soon.</p>`}
+    </section>`).join("")}`;
+  app.querySelectorAll("[data-jump]").forEach(a => a.onclick = e => { e.preventDefault(); const t = $("#mat-"+a.dataset.jump); if(t) t.scrollIntoView({behavior:"smooth", block:"start"}); });
+}
+
+/* ---------- Splash ---------- */
+(function(){
+  const sp = $("#splash"); let n = Math.floor(Math.random()*TIPS.length);
+  $("#splashTip").textContent = TIPS[n];
+  const close = () => { sp.classList.add("hide"); setTimeout(()=>sp.remove(), 600); };
+  $("#skipSplash").onclick = close;
+  let seen = false; try{ seen = sessionStorage.getItem("rt25splash"); sessionStorage.setItem("rt25splash","1"); }catch(e){}
+  if(seen) { sp.remove(); } else setTimeout(close, 2900);
+})();
+
+boot();
+</script>
+</body>
+</html>
