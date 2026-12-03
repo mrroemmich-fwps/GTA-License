@@ -284,9 +284,10 @@ function fillIdsAndPins() {
   let n = 1;
   v.forEach(x => {
     if (!x[1]) return;                                   // no nickname, skip
-    if (!x[0]) { while (used.has('S' + ('00' + n).slice(-3))) n++; x[0] = 'S' + ('00' + n).slice(-3); used.add(x[0]); }
+    const isNew = !x[0];
+    if (isNew) { while (used.has('S' + ('00' + n).slice(-3))) n++; x[0] = 'S' + ('00' + n).slice(-3); used.add(x[0]); }
     if (!x[2]) x[2] = String(Math.floor(1000 + Math.random() * 9000));
-    if (x[4] === '') x[4] = true;
+    if (isNew || x[4] === '') x[4] = true;              // new students start active (empty checkboxes read as unticked)
   });
   r.setValues(v);
 }
